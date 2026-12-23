@@ -9,22 +9,19 @@ Plain HTML, CSS and JavaScript with no build step. To work on it, serve the fold
 | Path | What it is |
 | --- | --- |
 | `index.html` | All the content |
-| `styles.css` | All the styles; colours and spacing are variables at the top |
-| `script.js` | Menu, scroll motion, video player, poster gallery, contact form |
+| `styles.css` | All the styles; colours, corners and shadows are variables at the top |
+| `script.js` | Menu, scroll motion, video carousel, poster gallery |
 | `404.html` | Shown for unknown addresses |
-| `images/site/` | Photos, video covers, logo, icons, link preview (`share.jpg`) |
+| `Logo/logoPro.webp` | The logo behind the top of the page |
+| `images/site/` | Photos, video covers, icons, link preview (`share.jpg`) |
 | `images/AboutImages/` | The posters in the gallery |
-| `videos/hero-*.mp4` | The three short silent loops at the top of the page |
-| `videos/1.mp4` to `4.mp4` | The full training clips; they load only when opened |
-| `fonts/`, `vendor/` | Barlow fonts; GSAP, ScrollTrigger, SplitText and Lenis |
+| `videos/hero-*.mp4` | The two short silent loops at the top of the page |
+| `videos/1.mp4` to `4.mp4` | The full training videos |
+| `fonts/`, `vendor/` | Inter, IBM Plex Mono and Font Awesome; GSAP, ScrollTrigger, SplitText and Lenis |
 
 ## Common changes
 
-- **Poster gallery:** copy a `gallery-slide` button in `index.html` and set the image's real `width` and `height`. The counter updates itself.
-- **Training clip:** copy an `<li>` in the `clips` list. The link points to the MP4, and its `data-` attributes hold the text shown beside the video.
-- **Phone or email:** they appear in the header, the contact section, the structured data in `index.html`, and `initForm` in `script.js`.
-
-## Good to know
-
-- The contact form has no server. It opens the visitor's email app with the message filled in.
-- Without JavaScript, or for visitors who prefer reduced motion, the page shows everything without animation. Hero videos are also skipped in data-saving mode.
+- **Poster gallery:** copy a `gallery-slide` button in `index.html` and set the image's real `width` and `height`.
+- **Training video:** copy a slide in the video carousel and a `video-thumb` button below it. They are matched by order.
+- **Icons:** the icon fonts hold only the icons in use. The class names are listed in `styles.css`; a new icon needs a new copy of the font.
+- **Phone or email:** they appear in the header, the call-to-action, the footer and the structured data in the head of `index.html`.

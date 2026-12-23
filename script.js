@@ -1,284 +1,882 @@
-/* ProForm KS. Everything here is an enhancement: with JS off, or if any of it
-   fails, the page is complete and readable, just still. */
+// Enable CSS that depends on JavaScript presence
 document.documentElement.classList.add("js");
 
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+/* Smooth scroll (Lenis) ----------------------------------------------------
+   Lenis drives the page on a rAF loop but still moves the real document scroll
+   position, so window.pageYOffset and native scroll events keep working — every
+   scroll-position read further down this file is unchanged.
+   Disabled outright under prefers-reduced-motion; native scrolling is the
+   fallback and all the code below behaves identically without it. */
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
 let lenis = null;
 
-// Header, menu and in-page links -------------------------------------------
-function initHeader() {
-  const header = document.querySelector(".header");
-  const button = header.querySelector(".menu-btn");
+function initSmoothScroll() {
+  if (prefersReducedMotion || typeof Lenis === "undefined") return;
 
-  const onScroll = () => header.classList.toggle("is-solid", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  lenis = new Lenis({
+    duration: 1.1,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+    // Touch is left native: the video carousel runs its own touch handlers and
+    // the About gallery is a native horizontal scroller, and syncing touch
+    // here fights both on mobile.
+    syncTouch: false,
+  });
 
-  function setMenu(open) {
-    header.classList.toggle("is-open", open);
-    button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? "Mbyll menynë" : "Hap menynë");
-    document.body.style.overflow = open ? "hidden" : "";
-    if (lenis) lenis[open ? "stop" : "start"]();
+  // Only drive our own loop when GSAP is absent. When it loads, initReveals()
+  // hands Lenis to gsap.ticker instead — two independent rAF loops is exactly
+  // what makes scroll-linked motion feel loose.
+  if (typeof gsap === "undefined") {
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
   }
-  button.addEventListener("click", () => setMenu(!header.classList.contains("is-open")));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && header.classList.contains("is-open")) {
-      setMenu(false);
-      button.focus();
-    }
-  });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", () => setMenu(false));
 
-  document.addEventListener("click", (e) => {
-    const link = e.target.closest('a[href^="#"]');
-    if (!link) return;
-    if (header.classList.contains("is-open")) setMenu(false);
-
-    // "Ask about this program" buttons fill in the form's program field
-    if (link.dataset.program) document.getElementById("f-program").value = link.dataset.program;
-
-    const target = document.querySelector(link.getAttribute("href"));
-    if (!lenis || !target || link.classList.contains("skip")) return;
-    e.preventDefault();
-    history.pushState(null, "", link.getAttribute("href"));
-    lenis.scrollTo(target.id === "home" ? 0 : target, { offset: target.id === "home" ? 0 : -header.offsetHeight });
-    // Keep keyboard focus where the page went
-    target.setAttribute("tabindex", "-1");
-    target.style.outline = "none";
-    target.focus({ preventScroll: true });
-  });
-
-  // Mark the section in view
-  const links = new Map(
-    [...header.querySelectorAll(".nav a")].map((a) => [document.querySelector(a.getAttribute("href")), a])
-  );
-  const observer = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((entry) => {
-        const link = links.get(entry.target);
-        if (entry.isIntersecting) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }),
-    { rootMargin: "-45% 0px -54% 0px" }
-  );
-  links.forEach((_, section) => observer.observe(section));
+  document.documentElement.classList.add("lenis-active");
 }
 
-// Hero clips ---------------------------------------------------------------
-// Fetched only for visitors who want motion and aren't saving data, and the
-// outer two only where they show. Everyone else keeps the still frames.
-function initHeroVideos() {
-  if (prefersReducedMotion || saveData) return;
-  const wide = window.matchMedia("(min-width: 901px)");
-  let visible = true;
+// Single entry point for in-page jumps so nav links, the hero buttons and the
+// scroll dots all travel the same way whether or not Lenis is running.
+function smoothScrollTo(target) {
+  if (!target) return;
+
+  if (lenis) {
+    lenis.scrollTo(target, { offset: target.id === "home" ? 0 : -60 });
+  } else {
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+}
+
+/* One rAF-throttled scroll pass shared by the header, the progress bar, the
+   nav highlight and the scroll dots. These used to be three separate listeners
+   each doing its own layout reads on every scroll event. */
+const scrollHandlers = [];
+let scrollTicking = false;
+
+function onScroll(handler) {
+  scrollHandlers.push(handler);
+}
+
+function runScrollHandlers() {
+  const scrollTop = window.pageYOffset;
+  scrollHandlers.forEach((handler) => handler(scrollTop));
+  scrollTicking = false;
+}
+
+function requestScrollUpdate() {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(runScrollHandlers);
+}
+
+window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+
+// Stat counter animation
+document.addEventListener("DOMContentLoaded", function () {
+  const counters = [
+    { selector: ".hero-stats .stat-card:nth-child(1) .stat-number", end: 5, suffix: "+" },
+    { selector: ".hero-stats .stat-card:nth-child(3) .stat-number", end: 100, suffix: "%" },
+  ];
+
+  function runCounter(el, end, suffix) {
+    const duration = 1500;
+    const startTime = performance.now();
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(eased * end) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Delay to let hero entrance animation finish first
+  setTimeout(() => {
+    counters.forEach(({ selector, end, suffix }) => {
+      const el = document.querySelector(selector);
+      if (el) runCounter(el, end, suffix);
+    });
+  }, 900);
+});
+
+/* Scroll reveals (GSAP + ScrollTrigger + SplitText) -------------------------
+   The reveal CSS hides things only while <html> has .js and lacks .no-anim.
+   Anything that goes wrong in here adds .no-anim, which un-hides the whole
+   page — a previous scroll-reveal attempt on this site shipped a black screen
+   on load, and that must not be repeatable. */
+
+const CARD_SELECTOR =
+  ".feature-item, .program-card, .service-card, .coach-card, .lab-feature";
+
+// One easing curve for the whole site. The CSS twin is --ease in styles.css;
+// keep the two in step if either changes.
+const EASE = "power3.out";
+
+// Everything the reveal code touches, so the failsafe can put it all back.
+const REVEAL_TARGETS =
+  CARD_SELECTOR +
+  ", .service-card img, .coach-card img, .section-subtitle, .sline, .sline-mask" +
+  // Step 3 targets. .hero-bg especially: .no-anim drops the CSS slack that
+  // makes room for the drift, so a leftover inline transform would bare a
+  // strip at the top of the hero.
+  ", .hero-bg, .logos-scroll, .program-card-number, .about-gallery";
+
+// SplitText instances, kept so a failure can un-split the headings.
+const splits = [];
+
+function disableAnimations() {
+  document.documentElement.classList.add("no-anim");
+
+  // Dropping the class is not enough on its own: a tween that started and did
+  // not finish leaves inline styles behind, and inline beats every CSS rule we
+  // could write. Clear those too, or a mid-flight failure leaves the page
+  // blank — which is exactly how the earlier scroll-reveal attempt here
+  // shipped a black screen.
+  if (typeof gsap === "undefined") return;
+
+  try {
+    splits.forEach((split) => split.revert());
+    splits.length = 0;
+    if (typeof ScrollTrigger !== "undefined") {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill(true));
+    }
+    gsap.killTweensOf(REVEAL_TARGETS);
+    gsap.set(REVEAL_TARGETS, { clearProps: "all" });
+  } catch (err) {
+    console.error("Could not fully reset reveal styles:", err);
+  }
+}
+
+function initReveals() {
+  // Must come first: the gsap.ticker handoff below needs a live Lenis instance,
+  // and this handler runs before the main DOMContentLoaded block further down.
+  initSmoothScroll();
+
+  const hasGsap =
+    typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
+
+  if (prefersReducedMotion || !hasGsap) {
+    disableAnimations();
+    return;
+  }
+
+  try {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Lenis and ScrollTrigger on one clock
+    if (lenis) {
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // Masked line-by-line headline reveals. SplitText re-splits on resize via
+    // autoSplit, and onSplit rebuilds the tween against the new lines.
+    if (typeof SplitText !== "undefined") {
+      gsap.registerPlugin(SplitText);
+
+      document
+        .querySelectorAll(".hero-title, .section-title")
+        .forEach((heading) => {
+          splits.push(
+            SplitText.create(heading, {
+              type: "lines",
+              linesClass: "sline",
+              mask: "lines",
+              autoSplit: true,
+              onSplit(self) {
+                return gsap.from(self.lines, {
+                  yPercent: 110,
+                  duration: 0.9,
+                  ease: EASE,
+                  stagger: 0.11,
+                  scrollTrigger: {
+                    trigger: heading,
+                    start: "top 85%",
+                    once: true,
+                  },
+                });
+              },
+            })
+          );
+        });
+    }
+
+    // Subtitles trail their heading
+    gsap.utils.toArray(".section-subtitle").forEach((el) => {
+      gsap.from(el, {
+        y: 24,
+        opacity: 0,
+        duration: 0.7,
+        ease: EASE,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      });
+    });
+
+    // Cards, staggered per screenful rather than per element
+    ScrollTrigger.batch(CARD_SELECTOR, {
+      start: "top 88%",
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          ease: EASE,
+          stagger: 0.1,
+          overwrite: true,
+          // Hands the CSS hover transition back once the reveal is done
+          onComplete: () => batch.forEach((el) => el.classList.add("is-revealed")),
+        }),
+    });
+
+    // Images wipe up instead of fading — reads deliberate rather than default
+    gsap.utils
+      .toArray(".service-card img, .coach-card img")
+      .forEach((img) => {
+        gsap.to(img, {
+          clipPath: "inset(0% 0% 0% 0%)",
+          clearProps: "clipPath",
+          duration: 1,
+          ease: EASE,
+          scrollTrigger: { trigger: img, start: "top 88%", once: true },
+          onComplete: () => img.classList.add("is-revealed"),
+        });
+      });
+
+    // The gallery rises in as one piece. Its slides carry their own
+    // scroll-driven transform, so the tween must stay on the wrapper.
+    gsap.from(".about-gallery", {
+      y: 48,
+      opacity: 0,
+      duration: 1,
+      ease: EASE,
+      scrollTrigger: { trigger: ".about-gallery", start: "top 90%", once: true },
+    });
+
+    initParallax();
+    initMarquee();
+
+    // Late-loading media changes every trigger position on the page
+    window.addEventListener("load", () => ScrollTrigger.refresh());
+
+    document.documentElement.classList.add("anim-ready");
+  } catch (err) {
+    console.error("Reveal setup failed, showing everything:", err);
+    disableAnimations();
+  }
+}
+
+/* Hero background drifts slower than the content over it. The CSS gives
+   .hero-bg 120vh of height at top: -10vh so there is slack to move into —
+   without that, drifting exposes a bare strip at the top of the hero. */
+function initParallax() {
+  const heroBg = document.querySelector(".hero-bg");
+  if (heroBg) {
+    gsap.fromTo(
+      heroBg,
+      { yPercent: -8 },
+      {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+  }
+
+  // The oversized 01/02/03 watermarks drift against their cards
+  gsap.utils.toArray(".program-card-number").forEach((num) => {
+    gsap.fromTo(
+      num,
+      { y: 18 },
+      {
+        y: -18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: num.closest(".program-card"),
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+  });
+}
+
+/* The age-group strip runs as a CSS marquee by default. With JS up, GSAP owns
+   it instead so its speed and direction can follow the scroll — a constant
+   crawl is the giveaway that a marquee is decorative rather than reactive. */
+function initMarquee() {
+  const track = document.querySelector(".logos-scroll");
+  if (!track || !lenis) return;
+
+  const marquee = gsap.to(track, {
+    xPercent: -50,
+    duration: 30,
+    ease: "none",
+    repeat: -1,
+  });
+
+  lenis.on("scroll", ({ velocity }) => {
+    const direction = velocity < 0 ? -1 : 1;
+    const boost = gsap.utils.clamp(1, 6, 1 + Math.abs(velocity) / 12);
+    gsap.to(marquee, {
+      timeScale: direction * boost,
+      duration: 0.4,
+      overwrite: true,
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initReveals);
+
+// Last resort: if initReveals never reached the end, un-hide the page anyway.
+window.setTimeout(function () {
+  const root = document.documentElement;
+  if (!root.classList.contains("anim-ready")) {
+    disableAnimations();
+  }
+}, 4000);
+// Smooth scrolling for navigation links
+document.addEventListener("DOMContentLoaded", function () {
+  // Smooth scroll is already up — initReveals() starts it, since it has to
+  // exist before the gsap.ticker handoff.
+
+  // Initialize scroll functionality
+  initScrollFeatures();
+
+  // Initialize nav highlight
+  initNavHighlight();
+
+  // Initialize video carousel
+  initVideoCarousel();
+
+  // Hero clips and the light that follows the cursor over cards
+  initHeroClips();
+  initCardLight();
+
+  // Initialize the About gallery
+  initAboutGallery();
+
+  // Smooth scrolling for navigation links
+  const navLinks = document.querySelectorAll('a[href^="#"]');
+  navLinks.forEach((link) => {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      // A bare href="#" would make this querySelector throw a SyntaxError and
+      // kill the handler, so anything without an actual id is ignored.
+      const targetId = this.getAttribute("href");
+      const targetSection =
+        targetId && targetId.length > 1 ? document.querySelector(targetId) : null;
+
+      smoothScrollTo(targetSection);
+
+      // Close mobile menu if open
+      closeMobileMenu();
+    });
+  });
+
+  // Smooth scrolling for buttons with data-scroll-target
+  const scrollButtons = document.querySelectorAll("[data-scroll-target]");
+  scrollButtons.forEach((button) => {
+    button.addEventListener("click", function () {
+      const targetSelector = this.getAttribute("data-scroll-target");
+      if (!targetSelector) {
+        return;
+      }
+
+      smoothScrollTo(document.querySelector(targetSelector));
+    });
+  });
+
+  // Service card read more toggles - Event delegation approach
+  document.addEventListener("click", function (e) {
+    const button = e.target.closest("[data-toggle=\"service\"]");
+    if (!button) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const card = button.closest(".service-card");
+    if (!card) {
+      console.error("Card not found");
+      return;
+    }
+
+    // Toggle ONLY this specific card
+    const isExpanded = card.classList.toggle("is-expanded");
+
+    if (isExpanded) {
+      button.querySelector("span").textContent = "Shfaq më pak";
+    } else {
+      button.querySelector("span").textContent = "Lexo më shumë";
+    }
+    button.setAttribute("aria-expanded", String(isExpanded));
+    // The page below just moved, so every scroll trigger needs re-measuring
+    if (typeof ScrollTrigger !== "undefined") {
+      window.setTimeout(() => ScrollTrigger.refresh(), 450);
+    }
+  });
+
+  // Header scroll effect
+  const header = document.querySelector(".header");
+
+  onScroll(function (scrollTop) {
+    if (scrollTop > 100) {
+      header.style.backgroundColor = "rgba(1, 0, 0, 0.95)";
+    } else {
+      header.style.backgroundColor = "transparent";
+    }
+  });
+
+  // Button click effects
+  const buttons = document.querySelectorAll(".btn");
+  buttons.forEach((button) => {
+    button.addEventListener("click", function (e) {
+      // Add ripple effect
+      const ripple = document.createElement("span");
+      const rect = this.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = e.clientX - rect.left - size / 2;
+      const y = e.clientY - rect.top - size / 2;
+
+      ripple.style.width = ripple.style.height = size + "px";
+      ripple.style.left = x + "px";
+      ripple.style.top = y + "px";
+      ripple.classList.add("ripple");
+
+      this.appendChild(ripple);
+
+      setTimeout(() => {
+        ripple.remove();
+      }, 600);
+    });
+  });
+
+  // Mobile menu functionality
+  const mobileMenuToggle = document.createElement("button");
+  mobileMenuToggle.className = "mobile-menu-toggle";
+  mobileMenuToggle.type = "button";
+  mobileMenuToggle.setAttribute("aria-label", "Menyja");
+  mobileMenuToggle.setAttribute("aria-expanded", "false");
+  mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+  mobileMenuToggle.style.display = "none";
+
+  const logo = document.querySelector(".logo");
+  logo.parentNode.insertBefore(mobileMenuToggle, logo.nextSibling);
+
+  // Show mobile menu toggle on small screens
+  function checkMobile() {
+    if (window.innerWidth <= 768) {
+      mobileMenuToggle.style.display = "block";
+      document.querySelector(".nav").style.display = "none";
+    } else {
+      mobileMenuToggle.style.display = "none";
+      document.querySelector(".nav").style.display = "flex";
+      closeMobileMenu();
+    }
+  }
+
+  checkMobile();
+  window.addEventListener("resize", checkMobile);
+
+  // Mobile menu toggle functionality
+  mobileMenuToggle.addEventListener("click", function () {
+    const nav = document.querySelector(".nav");
+
+    if (nav.classList.contains("active")) {
+      closeMobileMenu();
+    } else {
+      openMobileMenu();
+    }
+  });
+
+  // Close mobile menu function
+  function closeMobileMenu() {
+    const nav = document.querySelector(".nav");
+
+    nav.classList.remove("active");
+    mobileMenuToggle.setAttribute("aria-expanded", "false");
+
+    // Update toggle button icon
+    mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+  }
+
+  // Open mobile menu function
+  function openMobileMenu() {
+    const nav = document.querySelector(".nav");
+
+    nav.classList.add("active");
+    mobileMenuToggle.setAttribute("aria-expanded", "true");
+
+    // Update toggle button icon
+    mobileMenuToggle.innerHTML = '<i class="fas fa-times"></i>';
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMobileMenu();
+  });
+
+  // Close mobile menu when clicking outside
+  document.addEventListener("click", function (e) {
+    const nav = document.querySelector(".nav");
+    const header = document.querySelector(".header");
+
+    if (!header.contains(e.target) && nav.classList.contains("active")) {
+      closeMobileMenu();
+    }
+  });
+
+});
+
+/* Hero clips are fetched only for visitors who want motion and aren't saving
+   data, and the right one only where it shows. Everyone else keeps the still
+   frames. They pause whenever the hero is off screen. */
+function initHeroClips() {
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (prefersReducedMotion || saveData || !("IntersectionObserver" in window)) return;
+  const wide = window.matchMedia("(min-width: 861px)");
+  let visible = false;
 
   function sync() {
-    document.querySelectorAll(".panel video").forEach((video) => {
-      const wanted = visible && (wide.matches || !("wide" in video.dataset));
-      if (!wanted) return video.pause();
+    document.querySelectorAll(".hero-clip").forEach((video) => {
+      if (!visible || ("wide" in video.dataset && !wide.matches)) {
+        video.pause();
+        return;
+      }
       const source = video.querySelector("source");
       if (!source.src) {
         source.src = source.dataset.src;
         video.load();
       }
-      // Low-power modes refuse autoplay; the poster simply stays up
+      // Low-power modes can refuse autoplay; the poster simply stays up
       video.play().catch(() => {});
     });
   }
+
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }).observe(document.querySelector(".stage"));
+  }).observe(document.querySelector(".hero"));
   wide.addEventListener("change", sync);
 }
 
-// Scroll motion (GSAP) -----------------------------------------------------
-// Start states are set by GSAP itself, never by CSS, and the whole lot lives in
-// one context: if anything throws, revert() puts the page back as it was.
-function initMotion() {
-  if (prefersReducedMotion || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
-  const root = document.documentElement;
-  const context = gsap.context(() => {});
-
-  try {
-    gsap.registerPlugin(ScrollTrigger);
-    if (typeof Lenis !== "undefined") {
-      lenis = new Lenis({ duration: 1.1 });
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-    }
-    root.classList.add("js-motion");
-
-    context.add(() => {
-      // First, so its pin spacing exists before anything below is measured
-      heroStory();
-      headings();
-      statement();
-      drawTests();
-      ages();
-
-      gsap.fromTo(".about-photo img", { yPercent: 0 }, {
-        yPercent: -13,
-        ease: "none",
-        scrollTrigger: { trigger: ".about-photo", start: "top bottom", end: "bottom top", scrub: true },
-      });
-      gsap.from(".clips li", {
-        y: (i) => 60 + i * 50,
-        ease: "power2.out",
-        scrollTrigger: { trigger: ".clips", start: "top bottom", end: "top 45%", scrub: true },
-      });
+function initCardLight() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", e.clientX - box.left + "px");
+      card.style.setProperty("--my", e.clientY - box.top + "px");
     });
-    window.addEventListener("load", () => ScrollTrigger.refresh());
-  } catch (err) {
-    console.error("Motion setup failed, showing the still page:", err);
-    context.revert();
-    root.classList.remove("js-motion");
-    document.querySelector(".hero").classList.remove("is-story");
+  });
+}
+
+// Nav highlight on scroll
+function initNavHighlight() {
+  const navLinks = document.querySelectorAll(".nav a[href^='#']");
+  const sectionIds = Array.from(navLinks).map((a) => a.getAttribute("href").slice(1));
+  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+  function updateActiveNav(y) {
+    const scrollTop = (y === undefined ? window.pageYOffset : y) + 120;
+    let currentId = sectionIds[0];
+
+    sections.forEach((section) => {
+      if (scrollTop >= section.offsetTop) {
+        currentId = section.id;
+      }
+    });
+
+    navLinks.forEach((a) => {
+      if (a.getAttribute("href") === "#" + currentId) {
+        a.classList.add("nav-active");
+      } else {
+        a.classList.remove("nav-active");
+      }
+    });
+  }
+
+  onScroll(updateActiveNav);
+  updateActiveNav();
+}
+
+// Initialize scroll features
+function initScrollFeatures() {
+  const scrollProgress = document.querySelector(".scroll-progress");
+  const scrollDots = document.querySelectorAll(".scroll-dot");
+
+  const mappedSections = Array.from(scrollDots)
+    .map((dot) => {
+      const section = document.querySelector(dot.dataset.target);
+      return section ? { dot, section } : null;
+    })
+    .filter(Boolean);
+
+  // Update scroll progress bar
+  onScroll((scrollTop) => {
+    const docHeight = document.body.scrollHeight - window.innerHeight;
+    const scrollPercent = (scrollTop / docHeight) * 100;
+    if (scrollProgress) {
+      scrollProgress.style.width = scrollPercent + "%";
+    }
+
+    // Update active scroll dot
+    updateActiveScrollDot(scrollTop, mappedSections);
+  });
+
+  // Scroll dot click navigation
+  mappedSections.forEach(({ dot, section }) => {
+    dot.addEventListener("click", () => {
+      smoothScrollTo(section);
+    });
+  });
+}
+
+// Initialize video carousel
+function initVideoCarousel() {
+  const videoContainer = document.querySelector(".video-container");
+  const prevBtn = document.getElementById("prevVideo");
+  const nextBtn = document.getElementById("nextVideo");
+  const thumbs = document.querySelectorAll(".video-thumb");
+
+  let currentVideo = 0;
+  const totalVideos = document.querySelectorAll(".video-slide").length;
+
+  // Update video carousel
+  function updateVideoCarousel() {
+    const translateX = -currentVideo * 100;
+    videoContainer.style.transform = `translateX(${translateX}%)`;
+
+    // Update navigation buttons
+    prevBtn.disabled = currentVideo === 0;
+    nextBtn.disabled = currentVideo === totalVideos - 1;
+
+    // Mark the current cover
+    thumbs.forEach((thumb, index) => {
+      thumb.classList.toggle("active", index === currentVideo);
+      thumb.setAttribute("aria-pressed", String(index === currentVideo));
+    });
+
+    // Slides outside the frame stay out of the tab order
+    document.querySelectorAll(".video-slide").forEach((slide, index) => {
+      slide.inert = index !== currentVideo;
+    });
+
+    // Pause all videos
+    const videos = document.querySelectorAll(".video-player");
+    videos.forEach((video) => video.pause());
+
+    // Nudge the incoming video so its native control bar re-measures. Every
+    // slide past the first is clipped outside .video-carousel's overflow when
+    // the page first lays out, and browsers can leave the UA controls widget
+    // sized against that stale box — the control bar then renders short and
+    // left-aligned until playback forces a rebuild. Toggling `controls` does
+    // that rebuild up front. Run twice: once now, once after the slide has
+    // finished travelling and is fully unclipped.
+    const active = videos[currentVideo];
+    if (active) {
+      const refreshControls = () => {
+        if (!active.hasAttribute("controls")) return;
+        active.removeAttribute("controls");
+        void active.offsetWidth;
+        active.setAttribute("controls", "");
+      };
+      refreshControls();
+      window.setTimeout(refreshControls, 550);
+    }
+  }
+
+  // Next video
+  nextBtn.addEventListener("click", () => {
+    if (currentVideo < totalVideos - 1) {
+      currentVideo++;
+      updateVideoCarousel();
+    }
+  });
+
+  // Previous video
+  prevBtn.addEventListener("click", () => {
+    if (currentVideo > 0) {
+      currentVideo--;
+      updateVideoCarousel();
+    }
+  });
+
+  // Cover navigation
+  thumbs.forEach((thumb, index) => {
+    thumb.addEventListener("click", () => {
+      currentVideo = index;
+      updateVideoCarousel();
+    });
+  });
+
+  updateVideoCarousel();
+
+  // Touch/swipe support for mobile
+  let startX = 0;
+  let endX = 0;
+
+  videoContainer.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+  });
+
+  videoContainer.addEventListener("touchend", (e) => {
+    endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+
+    if (Math.abs(diff) > 50) {
+      if (diff > 0 && currentVideo < totalVideos - 1) {
+        // Swipe left - next video
+        currentVideo++;
+        updateVideoCarousel();
+      } else if (diff < 0 && currentVideo > 0) {
+        // Swipe right - previous video
+        currentVideo--;
+        updateVideoCarousel();
+      }
+    }
+  });
+
+}
+
+function updateActiveScrollDot(scrollTop, mappedSections) {
+  if (!mappedSections || mappedSections.length === 0) {
+    return;
+  }
+
+  let activeIndex = -1;
+  mappedSections.forEach(({ section }, index) => {
+    const sectionTop = section.offsetTop;
+    const sectionBottom = sectionTop + section.offsetHeight;
+
+    if (scrollTop >= sectionTop - 120 && scrollTop < sectionBottom - 120) {
+      activeIndex = index;
+    }
+  });
+
+  if (activeIndex >= 0) {
+    mappedSections.forEach(({ dot }) => dot.classList.remove("active"));
+    mappedSections[activeIndex].dot.classList.add("active");
+  }
+
+  const maxScrollTop = document.body.scrollHeight - window.innerHeight - 5;
+  if (scrollTop >= maxScrollTop) {
+    mappedSections.forEach(({ dot }) => dot.classList.remove("active"));
+    mappedSections[mappedSections.length - 1].dot.classList.add("active");
   }
 }
 
-/* The hero pins for one screen: the copy lifts off, the shade clears and a word
-   lands on each panel. Skipped on phones and on short windows. */
-function heroStory() {
-  gsap.matchMedia().add("(min-width: 901px) and (min-height: 600px)", () => {
-    const hero = document.querySelector(".hero");
-    hero.classList.add("is-story");
-    gsap
-      .timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: ".stage", start: "top top", end: "+=110%", pin: true, scrub: true, anticipatePin: 1 },
-      })
-      .to(".hero-copy", { y: -140, autoAlpha: 0, duration: 0.35, ease: "power1.in" }, 0)
-      .to(".stage-shade", { opacity: 0, duration: 0.45 }, 0.05)
-      .from(".panel-word", { yPercent: 260, duration: 0.4, stagger: 0.1, ease: "power3.out" }, 0.3)
-      .to({}, { duration: 0.2 });
-    return () => hero.classList.remove("is-story");
-  });
-}
+// Add CSS for ripple effect and mobile optimizations
+const style = document.createElement("style");
+style.textContent = `
+    .btn {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.3);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+        pointer-events: none;
+    }
+    
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+    
+    .mobile-menu-toggle {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        z-index: 1001;
+    }
+    
+    /* Mobile menu animations */
+    .nav {
+        transition: all 0.3s ease;
+    }
+    
+    .nav.active {
+        display: flex !important;
+    }
+    
+    /* Touch-friendly button sizes */
+    @media (max-width: 768px) {
+        .btn {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        .nav a {
+            padding: 12px 16px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+    
+    /* Prevent text selection on mobile */
+    @media (max-width: 768px) {
+        .btn, .nav a, .scroll-dot, .video-nav-btn, .video-thumb {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
 
-function headings() {
-  if (typeof SplitText === "undefined") return;
-  gsap.registerPlugin(SplitText);
-  gsap.utils.toArray("main h2").forEach((heading) => {
-    SplitText.create(heading, {
-      type: "lines",
-      mask: "lines",
-      linesClass: "line",
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 130,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger: 0.1,
-          scrollTrigger: { trigger: heading, start: "top 88%", once: true },
-        }),
-    });
-  });
-}
-
-// The About statement lights up word by word as it is scrolled through
-function statement() {
-  if (typeof SplitText === "undefined") return;
-  SplitText.create(".statement", {
-    type: "words",
-    autoSplit: true,
-    onSplit: (self) =>
-      gsap.from(self.words, {
-        opacity: 0.2,
-        stagger: 0.1,
-        ease: "none",
-        scrollTrigger: { trigger: ".statement", start: "top 82%", end: "bottom 50%", scrub: true },
-      }),
-  });
-}
-
-function drawTests() {
-  gsap.utils.toArray(".test").forEach((test) => {
-    const marks = test.querySelectorAll("circle, .cone");
-    gsap
-      .timeline({ scrollTrigger: { trigger: test, start: "top 78%", once: true } })
-      .fromTo(
-        test.querySelector(".draw"),
-        { strokeDasharray: 1, strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 1.5, ease: "power2.inOut", clearProps: "strokeDasharray,strokeDashoffset" }
-      )
-      .from(marks, { scale: 0, transformOrigin: "50% 50%", duration: 0.4, stagger: 0.12, ease: "back.out(2)" }, 0.5);
-  });
-}
-
-// The age groups drift by, faster and in the direction of the scroll
-function ages() {
-  const loop = gsap.to(".ages-track", { xPercent: -50, duration: 34, ease: "none", repeat: -1 });
-  // Starting deep into the repeats lets it run backwards as well
-  loop.totalTime(34 * 50);
-  ScrollTrigger.create({
-    trigger: ".ages",
-    start: "top bottom",
-    end: "bottom top",
-    onToggle: (self) => loop.paused(!self.isActive),
-    onUpdate: (self) => {
-      const v = self.getVelocity();
-      const speed = gsap.utils.clamp(1, 6, 1 + Math.abs(v) / 500);
-      gsap.to(loop, { timeScale: (v < 0 ? -1 : 1) * speed, duration: 0.4, overwrite: true });
-    },
-  });
-}
-
-// Training clips -----------------------------------------------------------
-// Each card is a plain link to its MP4; this opens it in a dialog instead.
-function initPlayer() {
-  const dialog = document.querySelector(".player");
-  if (typeof dialog.showModal !== "function") return;
-  const video = dialog.querySelector("video");
-
-  document.querySelectorAll(".clip").forEach((clip) => {
-    clip.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      dialog.querySelector("h2").textContent = clip.dataset.title;
-      dialog.querySelector(".player-drill").textContent = clip.dataset.drill;
-      dialog.querySelector(".player-focus").textContent = clip.dataset.focus;
-      video.poster = clip.querySelector("img").src;
-      video.src = clip.href;
-      dialog.showModal();
-      if (lenis) lenis.stop();
-      video.play().catch(() => {});
-    });
-  });
-
-  dialog.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog || e.target.classList.contains("player-inner")) dialog.close();
-  });
-  dialog.addEventListener("close", () => {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    if (lenis) lenis.start();
-  });
-}
-
-// Contact form -------------------------------------------------------------
-// The site has no server, so the form writes the email and the visitor sends it.
-function initForm() {
-  const form = document.querySelector(".form");
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const lines = ["Emri", "Grupmosha", "Programi", "Mesazhi"]
-      .filter((key) => String(data.get(key)).trim())
-      .map((key) => key + ": " + String(data.get(key)).trim());
-    const subject = "Kërkesë për konsultim: " + data.get("Programi");
-    window.location.href =
-      "mailto:proform111@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\r\n"));
-    form.querySelector(".form-note").textContent =
-      "Nëse emaili nuk u hap, na shkruaj te proform111@gmail.com ose na thirr në 049 444 566.";
-  });
-}
+        input, select, textarea, video {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+    }
+    
+    /* Keep animations smooth without overriding everything */
+    
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+        .btn {
+            border: 2px solid currentColor;
+        }
+        
+        .stat-card {
+            border: 2px solid currentColor;
+        }
+    }
+    
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+`;
+document.head.appendChild(style);
 
 // About gallery ------------------------------------------------------------
 // A native scroll-snap strip does the heavy lifting: touch swipe, trackpad
@@ -666,7 +1264,7 @@ function initAboutGallery() {
   // Setup ------------------------------------------------------------------
   function relayout() {
     if (measure()) {
-      const keep = lockedTo !== null ? lockedTo : Math.max(0, active);
+      const keep = lockedTo !== null ? lockedTo : active < 0 ? Math.min(1, total - 1) : active;
       scrollToIndex(keep, active < 0 ? "auto" : scrollBehavior);
     }
     render();
@@ -688,10 +1286,3 @@ function initAboutGallery() {
     });
   }
 }
-
-initMotion();
-initHeader();
-initHeroVideos();
-initPlayer();
-initForm();
-initAboutGallery();
