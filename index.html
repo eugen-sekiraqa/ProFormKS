@@ -9,35 +9,36 @@
       document.documentElement.classList.add("js");
     </script>
     <title>ProForm KS - Trajnim Elit Atletik & Performancë | Kosovë</title>
-    <link rel="icon" type="image/png" href="images/LogoNew1.png" />
-    <meta name="description" content="ProForm KS is an elite sports performance center in Kosovo, offering professional athletic training, personalized programs, and guaranteed results." />
-    <meta name="keywords" content="ProForm KS, elite sports performance Kosovo, trajnim atletik Kosovë, fitnes Kosovë, trajner personal Prishtinë, athletic training Kosovo, gym Kosovo, sports training, performancë atletike, trajnim fitnes" />
-    <meta name="author" content="ProForm KS" />
+    <link rel="icon" type="image/png" href="images/site/icon-64.png" />
+    <link rel="apple-touch-icon" href="images/site/icon-180.png" />
+    <meta name="theme-color" content="#010000" />
+    <meta name="description" content="Qendër e performancës sportive në Prishtinë: përgatitje fizike, ushtrime teknike për futbollistë, testim motorik dhe plan nutricional për mosha U6 deri në senior." />
     <meta name="google-site-verification" content="bGzDzqjURZIVPdcpkluC5kWLT7sAc4qLC3mM1DiX1ls" />
-    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.proformks.com/" />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="sq_AL" />
+    <meta property="og:site_name" content="ProForm KS" />
     <meta property="og:url" content="https://www.proformks.com/" />
-    <meta property="og:title" content="ProForm KS - Elite Sports Performance Center | Kosovo" />
-    <meta property="og:description" content="ProForm KS is an elite sports performance center in Kosovo, offering professional athletic training, personalized programs, and guaranteed results." />
-    <meta property="og:image" content="https://www.proformks.com/images/LogoNew1.png" />
+    <meta property="og:title" content="ProForm KS | Programi profesional i sportistëve" />
+    <meta property="og:description" content="Qendër e performancës sportive në Prishtinë: përgatitje fizike, ushtrime teknike për futbollistë, testim motorik dhe plan nutricional për mosha U6 deri në senior." />
+    <meta property="og:image" content="https://www.proformks.com/images/site/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "SportsActivityLocation",
       "name": "ProForm KS",
-      "description": "Trajnim elit atletik dhe programe të performancës sportive në Kosovë",
-      "url": "https://www.proformks.com",
+      "description": "Qendër e performancës sportive në Prishtinë: përgatitje fizike, ushtrime teknike për futbollistë, testim motorik dhe plan nutricional për mosha U6 deri në senior.",
+      "url": "https://www.proformks.com/",
       "logo": "https://www.proformks.com/images/LogoNew1.png",
+      "image": "https://www.proformks.com/images/site/share.jpg",
       "email": "proform111@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "addressCountry": "XK"
-      },
+      "telephone": ["+38349444566", "+38349170110"],
+      "address": { "@type": "PostalAddress", "addressLocality": "Prishtinë", "addressCountry": "XK" },
       "sameAs": [
         "https://www.facebook.com/profile.php?id=61574214706703",
         "https://www.instagram.com/proformks/",
@@ -46,20 +47,15 @@
     }
     </script>
 
+    <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/icons-solid.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <!-- Page-load wipe. Pure CSS on purpose: its resting state is already
          wiped away, so if animations never run it stays invisible rather than
          covering the page. Hidden outright without JS or under .no-anim. -->
+    <a class="skip" href="#main">Kalo te përmbajtja</a>
     <div class="page-wipe" aria-hidden="true"></div>
 
     <!-- Scroll Progress Bar -->
@@ -67,22 +63,21 @@
 
     <!-- Scroll Navigation Dots -->
     <div class="scroll-nav">
-      <div class="scroll-dot active" data-section="Home"></div>
-      <div class="scroll-dot" data-section="Partners"></div>
-      <div class="scroll-dot" data-section="About"></div>
-      <div class="scroll-dot" data-section="Programs"></div>
-      <div class="scroll-dot" data-section="Programs Offers"></div>
-      <div class="scroll-dot" data-section="Coaches"></div>
-      <div class="scroll-dot" data-section="Performance"></div>
-      <div class="scroll-dot" data-section="BMI"></div>
-      <div class="scroll-dot" data-section="Videos"></div>
-      <div class="scroll-dot" data-section="Footer"></div>
+      <button type="button" class="scroll-dot active" data-section="Ballina" data-target="#home" aria-label="Shko te: Ballina"></button>
+      <button type="button" class="scroll-dot" data-section="Moshat" data-target=".partners" aria-label="Shko te: Moshat"></button>
+      <button type="button" class="scroll-dot" data-section="Rreth nesh" data-target="#about" aria-label="Shko te: Rreth nesh"></button>
+      <button type="button" class="scroll-dot" data-section="Programi" data-target="#programs" aria-label="Shko te: Programi"></button>
+      <button type="button" class="scroll-dot" data-section="Shërbimet" data-target="#services" aria-label="Shko te: Shërbimet"></button>
+      <button type="button" class="scroll-dot" data-section="Trajnerët" data-target="#coaches" aria-label="Shko te: Trajnerët"></button>
+      <button type="button" class="scroll-dot" data-section="Testimi" data-target="#performance" aria-label="Shko te: Testimi"></button>
+      <button type="button" class="scroll-dot" data-section="Video" data-target="#videos" aria-label="Shko te: Video"></button>
+      <button type="button" class="scroll-dot" data-section="Kontakti" data-target=".footer-section" aria-label="Shko te: Kontakti"></button>
     </div>
     <!-- Header/Navigation -->
     <header class="header">
       <div class="container">
         <a href="#home" class="logo">
-          <img src="images/LogoNew1.png" alt="ProForm KS Logo" />
+          <img src="images/LogoNew1.png" width="408" height="272" alt="ProForm KS" />
         </a>
         <nav class="nav">
           <a href="#home">Ballina</a>
@@ -90,15 +85,28 @@
           <a href="#programs">Programet</a>
           <a href="#coaches">Trajnerët</a>
           <a href="#performance">Performanca</a>
-          <a href="#bmi-calculator">BMI</a>
           <a href="#videos">Video</a>
         </nav>
+        <a href="tel:+38349444566" class="btn btn-primary header-call" aria-label="Na thirr në 049 444 566">
+          <i class="fas fa-phone" aria-hidden="true"></i><span>Na thirr</span>
+        </a>
       </div>
     </header>
 
+    <main id="main">
     <!-- Hero Section -->
     <section id="home" class="hero">
       <div class="hero-bg"></div>
+      <!-- Training clips fade in from the sides behind the logo and the text.
+           Phones show only the first, full width. script.js loads them. -->
+      <div class="hero-clips" aria-hidden="true">
+        <video class="hero-clip hero-clip-left" muted loop playsinline preload="none" tabindex="-1" poster="images/site/hero-control.webp">
+          <source data-src="videos/hero-control.mp4" type="video/mp4" />
+        </video>
+        <video class="hero-clip hero-clip-right" muted loop playsinline preload="none" tabindex="-1" poster="images/site/hero-power.webp" data-wide>
+          <source data-src="videos/hero-power.mp4" type="video/mp4" />
+        </video>
+      </div>
       <div class="container">
         <div class="hero-content">
           <div class="hero-badge"><span class="hero-badge-dot"></span>ELITE ATHLETE TRAINING</div>
@@ -106,11 +114,11 @@
             PRO FORM<br><span class="highlight">PROGRAMI PROFESIONAL</span><br>I SPORTISTËVE
           </h1>
           <p class="hero-subtitle">
-            Transformo performancën tënde atletike me metodologjinë tonë të plotë të stërvitjes. Nga zhvillimi aftësive motorike, tek parandalimi i lëndimeve dhe rikuperimi.
+            Transformo performancën tënde atletike me metodologjinë tonë të plotë të stërvitjes. Nga zhvillimi i aftësive motorike te parandalimi i lëndimeve dhe rikuperimi.
           </p>
           <div class="hero-cta">
             <button class="btn btn-primary btn-large hero-cta-primary" data-scroll-target="#programs">
-              <i class="fas fa-arrow-right"></i> Programi Ynë
+              <i class="fas fa-arrow-right" aria-hidden="true"></i> Programi Ynë
             </button>
             <div class="hero-cta-secondary">
               <button class="btn-text-link" data-scroll-target="#services">Shërbimet Tona</button>
@@ -121,42 +129,31 @@
         </div>
         <div class="hero-stats">
           <div class="stat-card">
-            <i class="fas fa-graduation-cap"></i>
+            <i class="fas fa-graduation-cap" aria-hidden="true"></i>
             <div class="stat-number" data-count="5" data-suffix="+">5+</div>
-            <div class="stat-label">Msc Coaches</div>
+            <div class="stat-label">MSc Coaches</div>
           </div>
           <div class="stat-card">
-            <i class="fas fa-award"></i>
+            <i class="fas fa-award" aria-hidden="true"></i>
             <div class="stat-number">✓</div>
             <div class="stat-label">UEFA Certified</div>
           </div>
           <div class="stat-card">
-            <i class="fas fa-flask"></i>
+            <i class="fas fa-flask" aria-hidden="true"></i>
             <div class="stat-number" data-count="100" data-suffix="%">100%</div>
             <div class="stat-label">Science Based</div>
           </div>
         </div>
       </div>
-      <!-- Removed hero-nav arrows -->
-      <!-- <div class="floating-cards">
-            <div class="floating-card">
-                <i class="fas fa-dumbbell"></i>
-                <span>1.5</span>
-            </div>
-            <div class="floating-card">
-                <i class="fas fa-running"></i>
-                <span>20</span>
-            </div>
-        </div> -->
     </section>
 
     <!-- Partners Section -->
     <section class="partners">
       <div class="container">
         <div class="partners-content">
-          <h3>
+          <h2>
             TRAJNERËT TANË KANË TRAJNUAR MOSHA TË NDRYSHME
-          </h3>
+          </h2>
           <div class="partner-logos">
             <div class="logos-scroll">
               <div class="partner-logo">U6</div>
@@ -237,43 +234,43 @@
         <div class="about-gallery" role="region" aria-roledescription="carousel" aria-label="Galeria ProForm">
           <div class="gallery-track" tabindex="0" data-lenis-prevent-horizontal>
               <button class="gallery-slide" type="button" data-title="Built Different to Perform" aria-label="1 nga 13: Built Different to Perform">
-                <img src="images/AboutImages/about-built-different.jpeg" alt="Sportist në stërvitje — grafikë me moton “Built Different to Perform”: shpejtësi, agjilitet dhe fokus" width="1254" height="1254" loading="eager" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-built-different.webp" alt="Sportist në stërvitje — grafikë me moton “Built Different to Perform”: shpejtësi, agjilitet dhe fokus" width="1254" height="1254" loading="eager" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Stronger Than Yesterday" aria-label="2 nga 13: Stronger Than Yesterday">
-                <img src="images/AboutImages/about-stronger-than-yesterday.jpeg" alt="Sportist në stërvitje — grafikë me moton “Stronger Than Yesterday”: konsistencë, disiplinë dhe fokus" width="1064" height="1071" loading="eager" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-stronger-than-yesterday.webp" alt="Sportist në stërvitje — grafikë me moton “Stronger Than Yesterday”: konsistencë, disiplinë dhe fokus" width="1064" height="1071" loading="eager" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Endurance Is Built in the Silence" aria-label="3 nga 13: Endurance Is Built in the Silence">
-                <img src="images/AboutImages/about-endurance-silence.jpeg" alt="Grafikë mbi qëndrueshmërinë — “Endurance is Built in the Silence”: VO₂ max, dendësia mitokondriale dhe pragu laktik" width="2358" height="2141" loading="eager" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-endurance-silence.webp" alt="Grafikë mbi qëndrueshmërinë — “Endurance is Built in the Silence”: VO₂ max, dendësia mitokondriale dhe pragu laktik" width="2358" height="2141" loading="eager" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Consistency Rewires Performance" aria-label="4 nga 13: Consistency Rewires Performance">
-                <img src="images/AboutImages/about-consistency-rewires.jpeg" alt="Grafikë mbi konsistencën — “Consistency Rewires Performance”: fokus, rutinë dhe disiplinë" width="2376" height="2160" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-consistency-rewires.webp" alt="Grafikë mbi konsistencën — “Consistency Rewires Performance”: fokus, rutinë dhe disiplinë" width="2376" height="2160" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Focus Built In" aria-label="5 nga 13: Focus Built In">
-                <img src="images/AboutImages/about-focus-built-in.jpeg" alt="Grafikë mbi fokusin — “Focus Built In”: agjilitet, shpejtësi, kontroll dhe mentalitet" width="604" height="448" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-focus-built-in.webp" alt="Grafikë mbi fokusin — “Focus Built In”: agjilitet, shpejtësi, kontroll dhe mentalitet" width="604" height="448" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="3 Keys to Dominate" aria-label="6 nga 13: 3 Keys to Dominate">
-                <img src="images/AboutImages/about-3-keys-to-dominate.jpeg" alt="Grafikë me tre çelësat e dominimit — ulje në bazën atletike, shpërthim dhe kontroll i drejtimit" width="605" height="478" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-3-keys-to-dominate.webp" alt="Grafikë me tre çelësat e dominimit — ulje në bazën atletike, shpërthim dhe kontroll i drejtimit" width="605" height="478" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Focus on the Process" aria-label="7 nga 13: Focus on the Process">
-                <img src="images/AboutImages/about-focus-on-process.jpeg" alt="Sportist në stërvitje — grafikë “Focus on the Process”: mendje e mprehtë, lëvizje shpërthyese dhe progres ditor" width="583" height="581" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-focus-on-process.webp" alt="Sportist në stërvitje — grafikë “Focus on the Process”: mendje e mprehtë, lëvizje shpërthyese dhe progres ditor" width="583" height="581" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Built for the Next Level" aria-label="8 nga 13: Built for the Next Level">
-                <img src="images/AboutImages/about-built-for-next-level.jpeg" alt="Sportist në stërvitje — grafikë “Built for the Next Level”: shpejtësi shpërthyese, fokus dhe performancë elite" width="597" height="596" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-built-for-next-level.webp" alt="Sportist në stërvitje — grafikë “Built for the Next Level”: shpejtësi shpërthyese, fokus dhe performancë elite" width="597" height="596" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Lower Faster" aria-label="9 nga 13: Lower Faster">
-                <img src="images/AboutImages/about-lower-faster.jpeg" alt="Sportist në pozicion të ulët atletik pranë konit — grafikë “Lower Faster”: shpejtësia fillon me kontroll" width="1402" height="1122" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-lower-faster.webp" alt="Sportist në pozicion të ulët atletik pranë konit — grafikë “Lower Faster”: shpejtësia fillon me kontroll" width="1402" height="1122" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Train. Adapt. Dominate." aria-label="10 nga 13: Train. Adapt. Dominate.">
-                <img src="images/AboutImages/about-train-adapt-dominate.jpeg" alt="Sportist i ri gjatë stërvitjes me kon — grafikë “Train. Adapt. Dominate.”: drilla dhe mentalitet elitar" width="717" height="466" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-train-adapt-dominate.webp" alt="Sportist i ri gjatë stërvitjes me kon — grafikë “Train. Adapt. Dominate.”: drilla dhe mentalitet elitar" width="717" height="466" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Details Drive Dominance" aria-label="11 nga 13: Details Drive Dominance">
-                <img src="images/AboutImages/about-details-drive-dominance.jpeg" alt="Këmbë sportisti pranë konit stërvitor — grafikë “Details Drive Dominance”: qëndrim i ulët, këmbë të shpejta, kthesa të ngushta" width="574" height="452" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-details-drive-dominance.webp" alt="Këmbë sportisti pranë konit stërvitor — grafikë “Details Drive Dominance”: qëndrim i ulët, këmbë të shpejta, kthesa të ngushta" width="574" height="452" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Built in the Details" aria-label="12 nga 13: Built in the Details">
-                <img src="images/AboutImages/about-built-in-the-details.jpeg" alt="Sportist në pozicion të ulët — grafikë “Built in the Details”: qendër e ulët, këmbë të shpejta dhe mprehtësi" width="603" height="464" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-built-in-the-details.webp" alt="Sportist në pozicion të ulët — grafikë “Built in the Details”: qendër e ulët, këmbë të shpejta dhe mprehtësi" width="603" height="464" loading="lazy" decoding="async" draggable="false" />
               </button>
               <button class="gallery-slide" type="button" data-title="Precision in Every Move" aria-label="13 nga 13: Precision in Every Move">
-                <img src="images/AboutImages/about-precision-every-move.jpeg" alt="Grafikë mbi precizitetin — “Precision in Every Move”: fokus, shpejtësi dhe rritje" width="715" height="457" loading="lazy" decoding="async" draggable="false" />
+                <img src="images/AboutImages/about-precision-every-move.webp" alt="Grafikë mbi precizitetin — “Precision in Every Move”: fokus, shpejtësi dhe rritje" width="715" height="457" loading="lazy" decoding="async" draggable="false" />
               </button>
           </div>
           <div class="gallery-bar">
@@ -281,7 +278,7 @@
               <span class="gallery-count"><b class="gallery-index">01</b> / <span class="gallery-total">13</span></span>
               <span class="gallery-title" aria-live="off">Built Different to Perform</span>
             </div>
-            <div class="gallery-progress" aria-label="Zgjidh foton"></div>
+            <div class="gallery-progress" role="group" aria-label="Zgjidh foton"></div>
             <div class="gallery-nav">
               <button class="gallery-btn gallery-prev" type="button" aria-label="Fotoja e mëparshme">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -295,7 +292,7 @@
 
         <dialog class="gallery-lightbox" aria-label="Foto në madhësi të plotë">
           <figure class="lightbox-figure">
-            <img class="lightbox-img" src="" alt="" />
+            <img class="lightbox-img" src="images/LogoNew1.png" alt="" />
             <figcaption class="lightbox-caption"></figcaption>
           </figure>
           <button class="lightbox-btn lightbox-close" type="button" aria-label="Mbyll">
@@ -316,13 +313,9 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">
-            <!-- OUR
-            <span class="highlight">FULL-STACK TRAINING PROGRAM</span> CONSISTS
-            OF -->
              PROGRAMI
             <span class="highlight">YNË I PLOTË I TRAJNIMIT</span> PËRBËHET
             NGA
-           
           </h2>
           <p class="section-subtitle">
             Një qasje gjithëpërfshirëse për zhvillimin e sportistëve që mbulon çdo
@@ -330,36 +323,47 @@
           </p>
         </div>
         <div class="program-grid">
-          <div class="program-card">
-            <div class="program-card-number">01</div>
-            <i class="fas fa-crown"></i>
-            <h3>TRAJNIM DHE PROGRAMIM NË NIVEL EKSPERT</h3>
-            <p>
-              Programe stërvitore të personalizuara,
-              të dizajnuara nga trajnerë të certifikuar të forcës dhe specialistë të performancës sportive.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
-          <div class="program-card">
-            <div class="program-card-number">02</div>
-            <i class="fas fa-chart-bar"></i>
-            <h3>KORNIZË AFATGJATË E ZHVILLIMIT TË SPORTISTËVE</h3>
-            <p>
-             Një sistem i strukturuar progresi që zhvillon sportistët
-             nga bazat deri në nivelet elitare të performancës.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
-          <div class="program-card">
-            <div class="program-card-number">03</div>
-            <i class="fas fa-flask"></i>
-            <h3>TESTIMI I PERFORMANCËS MBI STANDARDET E INDUSTRISË</h3>
-            <p>
-              Metrika dhe analiza të avancuara për të ndjekur përparimin
-              dhe për të optimizuar rezultatet e trajnimit.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
+          <article class="program-card program-card-photo">
+            <img src="images/site/program-coaching.webp" width="926" height="1200" loading="lazy" decoding="async" alt="Seancë stërvitore me pengesa në fushën e mbuluar" />
+            <div class="program-card-body">
+              <h3>TRAJNIM DHE PROGRAMIM NË NIVEL EKSPERT</h3>
+              <p>
+                Programe stërvitore të personalizuara,
+                të dizajnuara nga trajnerë të certifikuar të forcës dhe specialistë të performancës sportive.
+              </p>
+              <a class="program-link" href="#coaches">Njihu me trajnerët <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </article>
+          <article class="program-card program-card-wide">
+            <div class="program-card-body">
+              <h3>KORNIZË AFATGJATË E ZHVILLIMIT TË SPORTISTËVE</h3>
+              <p>
+                Një sistem i strukturuar progresi që zhvillon sportistët
+                nga bazat deri në nivelet elitare të performancës.
+              </p>
+              <a class="program-link" href="#services">Shiko programet <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="program-steps" aria-hidden="true">
+              <div class="program-steps-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="program-steps-labels"><span>Bazat</span><span>Elita</span></div>
+            </div>
+          </article>
+          <article class="program-card program-card-wide">
+            <div class="program-card-body">
+              <h3>TESTIMI I PERFORMANCËS MBI STANDARDET E INDUSTRISË</h3>
+              <p>
+                Metrika dhe analiza të avancuara për të ndjekur përparimin
+                dhe për të optimizuar rezultatet e trajnimit.
+              </p>
+              <a class="program-link" href="#performance">Shiko testet <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <svg class="program-trend" viewBox="0 0 260 170" aria-hidden="true">
+              <path class="program-trend-grid" d="M10 30H250M10 75H250M10 120H250" />
+              <path class="program-trend-area" d="M20 138L75 112L130 118L185 66L240 32V160H20Z" />
+              <path class="program-trend-line" pathLength="1" d="M20 138L75 112L130 118L185 66L240 32" />
+              <g class="program-trend-dots"><circle cx="20" cy="138" r="6" /><circle cx="75" cy="112" r="6" /><circle cx="130" cy="118" r="6" /><circle cx="185" cy="66" r="6" /><circle cx="240" cy="32" r="8" /></g>
+            </svg>
+          </article>
         </div>
       </div>
     </section>
@@ -372,20 +376,17 @@
             PROGRAMET E <span class="highlight">TRAJNIMIT QË OFROJMË</span>
           </h2>
           <p class="section-subtitle">
-            Programe të specializuara të dizajnuara për lloje të ndryshme atletësh dhe qëllime të performancës..
+            Programe të specializuara të dizajnuara për lloje të ndryshme atletësh dhe qëllime të performancës.
           </p>
         </div>
         <div class="services-grid" data-lenis-prevent-horizontal>
           <div class="service-card" id="service-card-1">
-            <img
-              src="images/image1.jpg" loading="lazy" decoding="async"
-              alt="Pergaditje Fizike dhe Kondicionale"
-            />
+            <img src="images/site/service-physical.webp" loading="lazy" decoding="async" alt="Trajneri demonstron një ushtrim në shkallën koordinative" />
             <div class="service-content">
-              <h3>Përgaditje Fizike dhe Kondicionale</h3>
+              <h3>Përgatitje Fizike dhe Kondicionale</h3>
               <div class="service-text-wrapper">
                 <p class="service-text">
-                  Programet e përgaditjes fizike dhe kondicionale bazohen në parime të avancuara të shkencës së sportit dhe
+                  Programet e përgatitjes fizike dhe kondicionale bazohen në parime të avancuara të shkencës së sportit dhe
                   metodologji të provuara të stërvitjes, me fokus në zhvillimin e forcës maksimale, forcës relative dhe
                   fuqisë eksplozive, qëndrueshmërisë aerobike dhe anaerobike, shpejtësisë, agjilitetit dhe
                   kapaciteteve neuromuskulare.
@@ -401,16 +402,13 @@
                 </p>
                 <div class="service-text-fade"></div>
               </div>
-              <button class="btn btn-primary service-read-btn" id="service-btn-1" data-toggle="service">
-                Lexo më shumë <i class="fas fa-arrow-right"></i>
+              <button class="btn btn-primary service-read-btn" id="service-btn-1" data-toggle="service" aria-expanded="false">
+                <span>Lexo më shumë</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
           <div class="service-card" id="service-card-2">
-            <img
-              src="images/image5.jpeg" loading="lazy" decoding="async"
-              alt="Ushtrime teknike për futbollistë"
-            />
+            <img src="images/site/service-technical.webp" loading="lazy" decoding="async" alt="Futbollist duke kontrolluar topin mbi platformë balanci" />
             <div class="service-content">
              <h3>Ushtrime teknike për futbollistë</h3>
               <div class="service-text-wrapper">
@@ -430,16 +428,13 @@
                 </p>
                 <div class="service-text-fade"></div>
               </div>
-              <button class="btn btn-primary service-read-btn" id="service-btn-2" data-toggle="service">
-                Lexo më shumë <i class="fas fa-arrow-right"></i>
+              <button class="btn btn-primary service-read-btn" id="service-btn-2" data-toggle="service" aria-expanded="false">
+                <span>Lexo më shumë</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
           <div class="service-card" id="service-card-3">
-            <img
-              src="images/image3.jpg" loading="lazy" decoding="async"
-              alt="Plan Nutricional"
-            />
+            <img src="images/site/service-nutrition.webp" loading="lazy" decoding="async" alt="Trajneri duke u treguar sportistëve planin në telefon" />
             <div class="service-content">
               <h3>Plan Nutricional</h3>
               <div class="service-text-wrapper">
@@ -455,8 +450,8 @@
                 </p>
                 <div class="service-text-fade"></div>
               </div>
-              <button class="btn btn-primary service-read-btn" id="service-btn-3" data-toggle="service">
-                Lexo më shumë <i class="fas fa-arrow-right"></i>
+              <button class="btn btn-primary service-read-btn" id="service-btn-3" data-toggle="service" aria-expanded="false">
+                <span>Lexo më shumë</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -478,24 +473,24 @@
         </div>
         <div class="coaches-grid">
           <div class="coach-card">
-            <img src="images/image1.jpg" loading="lazy" decoding="async" alt="Rron Dajçi" />
+            <img src="images/site/coach-rron.webp" loading="lazy" decoding="async" alt="Rron Dajçi" />
             <div class="coach-info">
               <h3>Rron Dajçi</h3>
               <p class="coach-title">Performance Coach</p>
               <p class="coach-specialty">Strength & Conditioning Specialist</p>
               <div class="coach-credentials">
-                <span>Msc Coach</span>
+                <span>MSc Coach</span>
               </div>
             </div>
           </div>
           <div class="coach-card">
-            <img src="images/gent2.jpg" loading="lazy" decoding="async" alt="Gent Pllana" />
+            <img src="images/site/coach-gent.webp" loading="lazy" decoding="async" alt="Gent Pllana" />
             <div class="coach-info">
               <h3>Gent Pllana</h3>
               <p class="coach-title">Performance Coach</p>
               <p class="coach-specialty">Strength & Conditioning Specialist</p>
               <div class="coach-credentials">
-                <span>Msc Coach</span>
+                <span>MSc Coach</span>
               </div>
             </div>
           </div>
@@ -508,167 +503,120 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">
-           <!-- <span class="highlight">TESTIM</span> & ANALIZË -->
-           <span class="highlight">TESTIMI MOTORIK </span> DHE ANALIZË E PERFORMANCËS FIZIKE
+           <span class="highlight">TESTIMI MOTORIK</span> DHE ANALIZË E PERFORMANCËS FIZIKE
           </h2>
           <p class="section-subtitle">
             Metoda të strukturuara testimi për vlerësimin e aftësive fizike dhe monitorimin e progresit të performancës atletike.
           </p>
         </div>
-        <div class="lab-features">
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-running"></i>
-              <span class="lab-step-number">01</span>
-            </div>
-            <h3>TESTIMI I SHPEJTËSISË</h3>
-            <p>
-              Vlerësim objektiv i përshpejtimit linear,
-              shpejtësisë maksimale dhe profilit force–velocity
-              përmes sistemeve elektronike të kohëmatjes dhe analizës së sprintit.
-            </p>
+        <!-- One test at a time. script.js turns the buttons into tabs, plays the
+             drawings and moves on to the next test; without it all four show. -->
+        <svg class="test-defs" width="0" height="0" aria-hidden="true">
+          <linearGradient id="test-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ccfb02" stop-opacity="0.42" /><stop offset="1" stop-color="#ccfb02" stop-opacity="0" /></linearGradient>
+        </svg>
+        <div class="tests">
+          <div class="test-tabs" aria-label="Zgjidh testin">
+            <button type="button" class="test-tab is-active" id="test-tab-speed" aria-controls="test-speed">
+              <img src="images/site/test-speed.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
+              <i class="fas fa-running" aria-hidden="true"></i><span>Shpejtësia</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-strength" aria-controls="test-strength">
+              <img src="images/site/test-strength.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
+              <i class="fas fa-dumbbell" aria-hidden="true"></i><span>Forca</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-endurance" aria-controls="test-endurance">
+              <img src="images/site/test-endurance.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
+              <i class="fas fa-lungs" aria-hidden="true"></i><span>Qëndrueshmëria</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-agility" aria-controls="test-agility">
+              <img src="images/site/test-agility.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
+              <i class="fas fa-random" aria-hidden="true"></i><span>Agjiliteti</span>
+            </button>
           </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-dumbbell"></i>
-              <span class="lab-step-number">02</span>
-            </div>
-            <h3>TESTIMI I FORCËS</h3>
-            <p>
-              Analizë kuantitative e forcës maksimale,
-              fuqisë dhe rate of force development (RFD)
-              përmes testeve neuromuskulare dhe vlerësimit biomekanik të lëvizjes.
-            </p>
-          </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-lungs"></i>
-              <span class="lab-step-number">03</span>
-            </div>
-            <h3>TESTIMI I QËNDRUESHMËRISË</h3>
-            <p>
-              Vlerësim i kapacitetit aerob dhe anaerob duke përdorur protokolle të standardizuara,
-              analiza të frekuencës kardiake,
-              variabilitetit të rrahjeve të zemrës (HRV) dhe pragjeve fiziologjike.
-            </p>
-          </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-random"></i>
-              <span class="lab-step-number">04</span>
-            </div>
-            <h3>TESTIMI I AGJILITETIT</h3>
-            <p>
-              Analizë e aftësisë për ndryshim të shpejtë të drejtimit (Change of Direction), kontrollit neuromuskular dhe stabilitetit dinamik përmes testeve specifike të lëvizjes.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BMI Calculator Section -->
-    <section id="bmi-calculator" class="bmi-calculator">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="highlight">KALKULATORI I BMI</span> NDIQNI PROGRESIN TUAJ
-          </h2>
-          <p class="section-subtitle">
-            Llogaritni Indeksin tuaj të Masës Trupore dhe kuptoni se ku qëndroni në
-            udhëtimin tuaj të fitnessit.
-          </p>
-        </div>
-        <div class="bmi-content">
-
-          <!-- Left: Inputs -->
-          <div class="bmi-input-section">
-            <h3><i class="fas fa-sliders-h"></i> Të Dhënat Tuaja</h3>
-            <div class="bmi-form">
-              <div class="bmi-inputs-grid">
-                <div class="bmi-field">
-                  <input type="number" id="height" placeholder=" " min="100" max="250" />
-                  <label for="height">Gjatësia (cm)</label>
-                  <i class="fas fa-ruler-vertical"></i>
-                </div>
-                <div class="bmi-field">
-                  <input type="number" id="weight" placeholder=" " min="30" max="300" />
-                  <label for="weight">Pesha (kg)</label>
-                  <i class="fas fa-weight"></i>
-                </div>
-                <div class="bmi-field">
-                  <input type="number" id="age" placeholder=" " min="10" max="120" />
-                  <label for="age">Mosha (vjet)</label>
-                  <i class="fas fa-birthday-cake"></i>
-                </div>
-                <div class="bmi-field">
-                  <select id="gender">
-                    <option value=""> </option>
-                    <option value="male">Mashkull</option>
-                    <option value="female">Femër</option>
-                    <option value="other">Tjetër</option>
-                  </select>
-                  <label for="gender">Gjinia</label>
-                  <i class="fas fa-venus-mars"></i>
-                </div>
+          <div class="test-panels">
+            <div class="test-panel is-active" id="test-speed">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M40 60H600M40 130H600" />
+                <g class="v-gate" data-at="0"><path d="M60 46V144" /></g>
+                <g class="v-gate" data-at="0.25"><path d="M190 46V144" /></g>
+                <g class="v-gate" data-at="0.5"><path d="M320 46V144" /></g>
+                <g class="v-gate" data-at="0.75"><path d="M450 46V144" /></g>
+                <g class="v-gate" data-at="1"><path d="M580 46V144" /></g>
+                <text x="60" y="30" text-anchor="middle">START</text><text x="580" y="30" text-anchor="middle">FINISH</text>
+                <path class="v-faint" d="M60 200V360H600" />
+                <text x="76" y="212">SHPEJTËSIA</text>
+                <clipPath id="clip-speed"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-speed)" d="M60 360C130 270 220 222 340 212S500 206 580 206V360H60Z" />
+                <path class="v-run" pathLength="1" d="M60 360C130 270 220 222 340 212S500 206 580 206" />
+                <g class="v-runner" transform="translate(580 206)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
+                <g class="v-runner" data-lane="95" transform="translate(580 95)"><circle class="v-halo" r="30" /><circle class="v-disc" r="22" /><text class="v-athlete" y="9" text-anchor="middle">&#xf70c;</text></g>
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I SHPEJTËSISË</h3>
+                <p>Matet me sisteme elektronike të kohëmatjes dhe analizë të sprintit.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Përshpejtimi linear</li><li>Shpejtësia maksimale</li><li>Profili force–velocity</li></ul>
               </div>
-              <button class="btn btn-primary bmi-calc-btn" id="calculateBMI">
-                <i class="fas fa-bolt"></i> Llogarit BMI
-              </button>
             </div>
-          </div>
-
-          <!-- Right: Result -->
-          <div class="bmi-result-section">
-            <div class="bmi-gauge-container">
-              <div class="bmi-gauge">
-                <svg viewBox="0 0 240 140" class="gauge-svg">
-                  <!-- Track -->
-                  <path d="M 20 120 A 100 100 0 0 1 220 120" class="gauge-track" stroke-width="20" fill="none"/>
-                  <!-- Coloured arcs -->
-                  <path d="M 20 120 A 100 100 0 0 1 49 49"  class="gauge-arc underweight" stroke-width="20" fill="none"/>
-                  <path d="M 49 49  A 100 100 0 0 1 151 25" class="gauge-arc normal"      stroke-width="20" fill="none"/>
-                  <path d="M 151 25 A 100 100 0 0 1 209 75" class="gauge-arc overweight"  stroke-width="20" fill="none"/>
-                  <path d="M 209 75 A 100 100 0 0 1 220 120" class="gauge-arc obese"      stroke-width="20" fill="none"/>
-                  <!-- Needle -->
-                  <line x1="120" y1="120" x2="120" y2="28" class="gauge-needle" stroke-width="3" stroke="#ccfb02"/>
-                  <circle cx="120" cy="120" r="12" fill="#ccfb02"/>
-                  <circle cx="120" cy="120" r="5"  fill="#010000"/>
-                </svg>
-                <div class="bmi-center-display">
-                  <div class="bmi-number" id="bmiValue">--</div>
-                  <div class="bmi-number-label">BMI</div>
-                </div>
+            <div class="test-panel" id="test-strength">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M230 40V350H610" />
+                <path class="v-dash" d="M230 96H610" /><text x="604" y="80" text-anchor="end">FORCA MAKSIMALE</text>
+                <path class="v-band" d="M330 40H410V350H330Z" /><text x="370" y="382" text-anchor="middle">RFD</text>
+                <clipPath id="clip-strength"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-strength)" d="M230 310H290C312 310 316 330 332 322C356 308 372 130 408 108C440 92 520 96 600 96V350H230Z" />
+                <path class="v-run" pathLength="1" d="M230 310H290C312 310 316 330 332 322C356 308 372 130 408 108C440 92 520 96 600 96" />
+                <g class="v-runner" transform="translate(600 96)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
+                <g class="v-bar" data-follow="y" transform="translate(0 96)"><path d="M20 0H190" /><path class="v-plate" d="M44 -40V40M62 -28V28M148 -28V28M166 -40V40" /></g>
+                <path class="v-faint" d="M20 370H190" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I FORCËS</h3>
+                <p>Matet me teste neuromuskulare dhe vlerësim biomekanik të lëvizjes.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Forca maksimale</li><li>Fuqia</li><li>Rate of force development (RFD)</li></ul>
               </div>
-
-              <div class="bmi-result-info">
-                <div class="bmi-category" id="bmiCategory">Llogaritni BMI tuaj</div>
-                <div class="bmi-detail-grid">
-                  <div class="bmi-detail-item">
-                    <i class="fas fa-percentage"></i>
-                    <div>
-                      <span class="detail-label">Yndyra Trupore</span>
-                      <span class="detail-value" id="bodyFatValue">--</span>
-                    </div>
-                  </div>
-                  <div class="bmi-detail-item">
-                    <i class="fas fa-user"></i>
-                    <div>
-                      <span class="detail-label">Mosha / Gjinia</span>
-                      <span class="detail-value" id="ageGenderDisplay">--</span>
-                    </div>
-                  </div>
-                </div>
+            </div>
+            <div class="test-panel" id="test-endurance">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-band" d="M20 30H620V130H20Z" />
+                <path class="v-dash" d="M20 130H620" />
+                <text x="34" y="60">ANAEROB</text><text x="34" y="160">AEROB</text><text x="606" y="160" text-anchor="end">PRAGU</text>
+                <clipPath id="clip-endurance"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-endurance)" d="M20 262C60 250 90 226 130 226S190 196 230 192S290 160 330 152S390 112 430 96S490 62 530 56S590 52 620 50V290H20Z" />
+                <path class="v-run" pathLength="1" d="M20 262C60 250 90 226 130 226S190 196 230 192S290 160 330 152S390 112 430 96S490 62 530 56S590 52 620 50" />
+                <g class="v-runner" transform="translate(620 50)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
+                <path class="v-run v-run-thin" pathLength="1" d="M20 350H64l5 -8l5 8l5 -44l6 58l5 -14H126l5 -8l5 8l5 -44l6 58l5 -14H180l5 -8l5 8l5 -44l6 58l5 -14H226l5 -8l5 8l5 -44l6 58l5 -14H268l5 -8l5 8l5 -44l6 58l5 -14H310l5 -8l5 8l5 -44l6 58l5 -14H352l5 -8l5 8l5 -44l6 58l5 -14H396l5 -8l5 8l5 -44l6 58l5 -14H446l5 -8l5 8l5 -44l6 58l5 -14H504l5 -8l5 8l5 -44l6 58l5 -14H564l5 -8l5 8l5 -44l6 58l5 -14H620" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I QËNDRUESHMËRISË</h3>
+                <p>Matet me protokolle të standardizuara dhe analizë të frekuencës kardiake.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Kapaciteti aerob dhe anaerob</li><li>Variabiliteti i rrahjeve (HRV)</li><li>Pragjet fiziologjike</li></ul>
               </div>
-
-              <div class="bmi-legend">
-                <div class="legend-item"><span class="legend-color underweight"></span>Nënpeshë &lt;18.5</div>
-                <div class="legend-item"><span class="legend-color normal"></span>Normal 18.5–24.9</div>
-                <div class="legend-item"><span class="legend-color overweight"></span>Mbipeshë 25–29.9</div>
-                <div class="legend-item"><span class="legend-color obese"></span>Obez ≥30</div>
+            </div>
+            <div class="test-panel" id="test-agility">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M30 24H610V376H30ZM30 200H610M320 200m-64 0a64 64 0 1 0 128 0a64 64 0 1 0 -128 0" />
+                <path class="v-run" pathLength="1" d="M308 340V104H112V84H528V104H332V340" />
+                <g class="v-cone" data-at="0" transform="translate(320 356)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.175" transform="translate(320 70)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.32" transform="translate(88 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.65" transform="translate(552 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <text x="344" y="364">START / FINISH</text>
+                <g class="v-runner" transform="translate(332 340)"><circle class="v-halo" r="30" /><circle class="v-disc" r="22" /><text class="v-athlete" y="9" text-anchor="middle">&#xf70c;</text></g>
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I AGJILITETIT</h3>
+                <p>Matet me teste specifike të lëvizjes, me ndryshim të shpejtë të drejtimit (Change of Direction).</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Ndryshimi i drejtimit</li><li>Kontrolli neuromuskular</li><li>Stabiliteti dinamik</li></ul>
               </div>
             </div>
           </div>
-
+          <button type="button" class="test-pause" aria-label="Ndalo animacionin" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path class="icon-play" d="M8 5l11 7-11 7z" /></svg>
+          </button>
         </div>
       </div>
     </section>
@@ -678,7 +626,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">
-            <span class="highlight">VIDEO TRAJNIMESH </span> & MOMENTE TË SHKËLQYERA TË PERFORMANCËS
+            <span class="highlight">VIDEO TRAJNIMESH</span> &amp; MOMENTE TË SHKËLQYERA TË PERFORMANCËS
           </h2>
           <p class="section-subtitle">
             Shiko trajnerët tanë elitarë në aksion 
@@ -689,82 +637,94 @@
           <div class="video-container">
             <div class="video-slide">
               <div class="video-wrapper">
-                <video class="video-player" controls controlsList="nodownload" oncontextmenu="return false;" playsinline preload="metadata" poster="images/video-poster-1.jpg">
+                <video class="video-player" controls controlsList="nodownload" playsinline preload="none" poster="images/site/video-1.webp">
                   <source src="videos/1.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
+                  Shfletuesi yt nuk e luan këtë video.
                 </video>
               </div>
               <div class="video-info">
                 <h3>Agjilitet dhe Reagim</h3>
                 <p>
-                  Ushtrimi: Lëvizje të shpejta të këmbëve mbi pengesa të ulëta të kombinuara me sprinte të shkurtra dhe ndryshim drejtimi.
+                  <strong>Ushtrimi:</strong> Lëvizje të shpejta të këmbëve mbi pengesa të ulëta të kombinuara me sprinte të shkurtra dhe ndryshim drejtimi.
                   <br><br>
-                  Fokusi: Përmirësimi i shpejtësisë së reagimit, forcës shpërthyese dhe kontrollit të lëvizjes për performancë më të lartë dhe stabilitet dinamik.
+                  <strong>Fokusi:</strong> Përmirësimi i shpejtësisë së reagimit, forcës shpërthyese dhe kontrollit të lëvizjes për performancë më të lartë dhe stabilitet dinamik.
                 </p>
               </div>
             </div>
             <div class="video-slide">
               <div class="video-wrapper">
-                <video class="video-player" controls controlsList="nodownload" oncontextmenu="return false;" playsinline preload="metadata" poster="images/video-poster-2.jpg">
+                <video class="video-player" controls controlsList="nodownload" playsinline preload="none" poster="images/site/video-2.webp">
                   <source src="videos/2.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
+                  Shfletuesi yt nuk e luan këtë video.
                 </video>
               </div>
               <div class="video-info">
                 <h3>Koordinim Shumë-Drejtimësh</h3>
                 <p>
-                  Ushtrimi: Kërcime, lëvizje në shkallë koordinative dhe driblim të ngushtë për të zhvilluar koordinimin dhe kontrollin e trupit.
+                  <strong>Ushtrimi:</strong> Kërcime, lëvizje në shkallë koordinative dhe driblim të ngushtë për të zhvilluar koordinimin dhe kontrollin e trupit.
                   <br><br>
-                  Fokusi: Përmirësimi i shpejtësisë së këmbëve dhe kontrollit në hapësira të kufizuara, për lëvizje më të sakta dhe performancë optimale.
+                  <strong>Fokusi:</strong> Përmirësimi i shpejtësisë së këmbëve dhe kontrollit në hapësira të kufizuara, për lëvizje më të sakta dhe performancë optimale.
                 </p>
               </div>
             </div>
             <div class="video-slide">
               <div class="video-wrapper">
-                <video class="video-player" controls controlsList="nodownload" oncontextmenu="return false;" playsinline preload="metadata" poster="images/video-poster-3.jpg">
+                <video class="video-player" controls controlsList="nodownload" playsinline preload="none" poster="images/site/video-3.webp">
                   <source src="videos/3.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
+                  Shfletuesi yt nuk e luan këtë video.
                 </video>
               </div>
               <div class="video-info">
                 <h3>Shpërthimi me Top</h3>
                 <p>
-                  Ushtrimi: Kërcime ritmike mbi rrathë dhe pengesa, të ndjekura nga kontrolli i menjëhershëm i topit dhe sprint i shpejtë.
+                  <strong>Ushtrimi:</strong> Kërcime ritmike mbi rrathë dhe pengesa, të ndjekura nga kontrolli i menjëhershëm i topit dhe sprint i shpejtë.
                   <br><br>
-                  Fokusi: Përmirësimi i tranzicionit nga lëvizja pa top te zotërimi i tij dhe shpërthimi i menjëhershëm në distanca të shkurtra, për shpejtësi, kontroll dhe reagim më të mirë në lojë.
+                  <strong>Fokusi:</strong> Përmirësimi i tranzicionit nga lëvizja pa top te zotërimi i tij dhe shpërthimi i menjëhershëm në distanca të shkurtra, për shpejtësi, kontroll dhe reagim më të mirë në lojë.
                 </p>
               </div>
             </div>
             <div class="video-slide">
               <div class="video-wrapper">
-                <video class="video-player" controls controlsList="nodownload" oncontextmenu="return false;" playsinline preload="metadata" poster="images/video-poster-4.jpg">
+                <video class="video-player" controls controlsList="nodownload" playsinline preload="none" poster="images/site/video-4.webp">
                   <source src="videos/4.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
+                  Shfletuesi yt nuk e luan këtë video.
                 </video>
               </div>
               <div class="video-info">
                 <h3>Kontrolli i Topit Elitë</h3>
                 <p>
-                  Ushtrimi: Driblim kompleks midis shtyllave dhe pengesave me ritëm të lartë.
+                  <strong>Ushtrimi:</strong> Driblim kompleks midis shtyllave dhe pengesave me ritëm të lartë.
                   <br><br>
-                  Fokusi: Përmirësimi i kontrollit teknik në hapësira të ngushta dhe aftësisë për vendimmarrje të shpejtë gjatë lojës.
+                  <strong>Fokusi:</strong> Përmirësimi i kontrollit teknik në hapësira të ngushta dhe aftësisë për vendimmarrje të shpejtë gjatë lojës.
                 </p>
               </div>
             </div>
           </div>
           <div class="video-controls">
-            <button class="video-nav-btn" id="prevVideo" disabled>
-              <i class="fas fa-chevron-left"></i>
+            <button class="video-nav-btn" id="prevVideo" aria-label="Videoja e mëparshme" disabled>
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
             </button>
-            <button class="video-nav-btn" id="nextVideo">
-              <i class="fas fa-chevron-right"></i>
+            <button class="video-nav-btn" id="nextVideo" aria-label="Videoja e radhës">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
             </button>
           </div>
-          <div class="video-dots">
-            <span class="video-dot active" data-video="0"></span>
-            <span class="video-dot" data-video="1"></span>
-             <span class="video-dot" data-video="2"></span>
-              <span class="video-dot" data-video="3"></span>
+          <div class="video-thumbs" role="group" aria-label="Zgjidh videon">
+            <button type="button" class="video-thumb active">
+              <img src="images/site/video-1.webp" loading="lazy" decoding="async" alt="" />
+              <span>Agjilitet dhe Reagim</span>
+            </button>
+            <button type="button" class="video-thumb">
+              <img src="images/site/video-2.webp" loading="lazy" decoding="async" alt="" />
+              <span>Koordinim Shumë-Drejtimësh</span>
+            </button>
+            <button type="button" class="video-thumb">
+              <img src="images/site/video-3.webp" loading="lazy" decoding="async" alt="" />
+              <span>Shpërthimi me Top</span>
+            </button>
+            <button type="button" class="video-thumb">
+              <img src="images/site/video-4.webp" loading="lazy" decoding="async" alt="" />
+              <span>Kontrolli i Topit Elitë</span>
+            </button>
           </div>
         </div>
       </div>
@@ -780,42 +740,43 @@
           Bashkohu me sportistët elitarë që i besojnë ProForm KS për të çuar lojën e tyre në nivelin tjetër.
         </p>
         <div class="cta-buttons">
-          <a href="#services" class="btn btn-primary btn-large">FILLO UDHËTIMIN</a>
-          <a href="mailto:proform111@gmail.com?subject=Kërkesë për Konsultim" class="btn btn-outline btn-large">REZERVO NJË KONSULTIM</a>
+          <a href="tel:+38349444566" class="btn btn-primary btn-large"><i class="fas fa-phone" aria-hidden="true"></i> 049 444 566</a>
+          <a href="mailto:proform111@gmail.com?subject=K%C3%ABrkes%C3%AB%20p%C3%ABr%20konsultim" class="btn btn-outline btn-large"><i class="fas fa-envelope" aria-hidden="true"></i> REZERVO NJË KONSULTIM</a>
         </div>
       </div>
     </section>
 
+    </main>
+
     <!-- Footer -->
-    <section class="footer-section">
+    <div class="footer-section">
       <footer id="contact" class="footer">
         <div class="container">
           <div class="footer-content">
             <div class="footer-column">
               <div class="logo">
-                <img src="images/LogoNew1.png" alt="ProForm KS Logo" />
+                <img src="images/LogoNew1.png" width="408" height="272" alt="ProForm KS" />
               </div>
               <p>
                 Qendra elitare e performancës sportive në Kosovë, e specializuar në
                 zhvillimin e plotë të sportistëve dhe programe profesionale trajnimi.
               </p>
               <div class="social-icons">
-                <a href="https://www.facebook.com/profile.php?id=61574214706703" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i></a>
-                <a href="https://www.instagram.com/proformks/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
-                <a href="https://www.tiktok.com/@proform.ks" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.facebook.com/profile.php?id=61574214706703" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+                <a href="https://www.instagram.com/proformks/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="https://www.tiktok.com/@proform.ks" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
               </div>
             </div>
             <div class="footer-column">
-              <h4>Programet</h4>
+              <h3>Programet</h3>
               <ul>
                 <li><a href="#programs">Programi i Trajnimit</a></li>
                 <li><a href="#services">Ofertat e Programeve</a></li>
                 <li><a href="#performance">Testim Motorik</a></li>
-                <li><a href="#bmi-calculator">Kalkulatori BMI</a></li>
               </ul>
             </div>
             <div class="footer-column">
-              <h4>Kompania</h4>
+              <h3>Kompania</h3>
               <ul>
                 <li><a href="#about">Rreth Nesh</a></li>
                 <li><a href="#coaches">Trajnerët Tanë</a></li>
@@ -824,12 +785,12 @@
               </ul>
             </div>
             <div class="footer-column">
-              <h4>Kontakti</h4>
-              <p><i class="fas fa-phone"></i> <a href="tel:+38349444566">049-444-566</a></p>
-              <p><i class="fas fa-phone"></i> <a href="tel:+38349170110">049-170-110</a></p>
-              <p><i class="fas fa-envelope"></i> <a href="mailto:proform111@gmail.com">proform111@gmail.com</a></p>
+              <h3>Kontakti</h3>
+              <p><i class="fas fa-phone" aria-hidden="true"></i> <a href="tel:+38349444566">049-444-566</a></p>
+              <p><i class="fas fa-phone" aria-hidden="true"></i> <a href="tel:+38349170110">049-170-110</a></p>
+              <p><i class="fas fa-envelope" aria-hidden="true"></i> <a href="mailto:proform111@gmail.com">proform111@gmail.com</a></p>
               <p>
-                <i class="fas fa-map-marker-alt"></i> Prishtinë,
+                <i class="fas fa-map-marker-alt" aria-hidden="true"></i> Prishtinë,
                 Kosovë
               </p>
             </div>
@@ -841,7 +802,7 @@
           </div>
         </div>
       </footer>
-    </section>
+    </div>
 
     <script src="vendor/lenis.min.js"></script>
     <script src="vendor/gsap.min.js"></script>

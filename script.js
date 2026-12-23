@@ -45,7 +45,7 @@ function smoothScrollTo(target) {
   if (!target) return;
 
   if (lenis) {
-    lenis.scrollTo(target);
+    lenis.scrollTo(target, { offset: target.id === "home" ? 0 : -60 });
   } else {
     target.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
    on load, and that must not be repeatable. */
 
 const CARD_SELECTOR =
-  ".feature-item, .program-card, .service-card, .coach-card, .lab-feature";
+  ".feature-item, .program-card, .service-card, .coach-card, .tests";
 
 // One easing curve for the whole site. The CSS twin is --ease in styles.css;
 // keep the two in step if either changes.
@@ -127,7 +127,7 @@ const REVEAL_TARGETS =
   // Step 3 targets. .hero-bg especially: .no-anim drops the CSS slack that
   // makes room for the drift, so a leftover inline transform would bare a
   // strip at the top of the hero.
-  ", .hero-bg, .logos-scroll, .program-card-number, .about-gallery";
+  ", .hero-bg, .logos-scroll, .about-gallery";
 
 // SplitText instances, kept so a failure can un-split the headings.
 const splits = [];
@@ -244,6 +244,7 @@ function initReveals() {
       .forEach((img) => {
         gsap.to(img, {
           clipPath: "inset(0% 0% 0% 0%)",
+          clearProps: "clipPath",
           duration: 1,
           ease: EASE,
           scrollTrigger: { trigger: img, start: "top 88%", once: true },
@@ -295,24 +296,6 @@ function initParallax() {
       }
     );
   }
-
-  // The oversized 01/02/03 watermarks drift against their cards
-  gsap.utils.toArray(".program-card-number").forEach((num) => {
-    gsap.fromTo(
-      num,
-      { y: 18 },
-      {
-        y: -18,
-        ease: "none",
-        scrollTrigger: {
-          trigger: num.closest(".program-card"),
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      }
-    );
-  });
 }
 
 /* The age-group strip runs as a CSS marquee by default. With JS up, GSAP owns
@@ -362,6 +345,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Initialize video carousel
   initVideoCarousel();
+
+  // Hero clips and the light that follows the cursor over cards
+  initHeroClips();
+  initCardLight();
+  initTests();
 
   // Initialize the About gallery
   initAboutGallery();
@@ -415,9 +403,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const isExpanded = card.classList.toggle("is-expanded");
 
     if (isExpanded) {
-      button.textContent = "Shfaq më pak";
+      button.querySelector("span").textContent = "Shfaq më pak";
     } else {
-      button.textContent = "Lexo më shumë";
+      button.querySelector("span").textContent = "Lexo më shumë";
+    }
+    button.setAttribute("aria-expanded", String(isExpanded));
+    // The page below just moved, so every scroll trigger needs re-measuring
+    if (typeof ScrollTrigger !== "undefined") {
+      window.setTimeout(() => ScrollTrigger.refresh(), 450);
     }
   });
 
@@ -431,71 +424,6 @@ document.addEventListener("DOMContentLoaded", function () {
       header.style.backgroundColor = "transparent";
     }
   });
-
-  // Pagination functionality
-  const paginationDots = document.querySelectorAll(".pagination .dot");
-  paginationDots.forEach((dot, index) => {
-    dot.addEventListener("click", function () {
-      // Remove active class from all dots
-      paginationDots.forEach((d) => d.classList.remove("active"));
-      // Add active class to clicked dot
-      this.classList.add("active");
-
-      // Here you can add logic to show different content based on the selected dot
-      console.log(`Selected page: ${index + 1}`);
-    });
-  });
-
-  // Testimonial navigation
-  const prevBtn = document.querySelector(".nav-btn.prev");
-  const nextBtn = document.querySelector(".nav-btn.next");
-
-  if (prevBtn && nextBtn) {
-    prevBtn.addEventListener("click", function () {
-      // Add logic to show previous testimonial
-      console.log("Show previous testimonial");
-    });
-
-    nextBtn.addEventListener("click", function () {
-      // Add logic to show next testimonial
-      console.log("Show next testimonial");
-    });
-  }
-
-  // Hero navigation arrows
-  const leftArrow = document.querySelector(".nav-arrow.left");
-  const rightArrow = document.querySelector(".nav-arrow.right");
-
-  if (leftArrow && rightArrow) {
-    leftArrow.addEventListener("click", function () {
-      // Add logic to navigate to previous hero slide
-      console.log("Navigate to previous hero slide");
-    });
-
-    rightArrow.addEventListener("click", function () {
-      // Add logic to navigate to next hero slide
-      console.log("Navigate to next hero slide");
-    });
-  }
-
-  // Email form submission
-  const emailForm = document.querySelector(".email-form");
-  const emailInput = document.querySelector(".email-input");
-
-  if (emailForm && emailInput) {
-    emailForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      const email = emailInput.value.trim();
-      if (email && isValidEmail(email)) {
-        // Here you would typically send the email to your backend
-        alert("Thank you for subscribing! Welcome to the Pro Form community.");
-        emailInput.value = "";
-      } else {
-        alert("Please enter a valid email address.");
-      }
-    });
-  }
 
   // Button click effects
   const buttons = document.querySelectorAll(".btn");
@@ -524,6 +452,9 @@ document.addEventListener("DOMContentLoaded", function () {
   // Mobile menu functionality
   const mobileMenuToggle = document.createElement("button");
   mobileMenuToggle.className = "mobile-menu-toggle";
+  mobileMenuToggle.type = "button";
+  mobileMenuToggle.setAttribute("aria-label", "Menyja");
+  mobileMenuToggle.setAttribute("aria-expanded", "false");
   mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
   mobileMenuToggle.style.display = "none";
 
@@ -561,6 +492,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const nav = document.querySelector(".nav");
 
     nav.classList.remove("active");
+    mobileMenuToggle.setAttribute("aria-expanded", "false");
 
     // Update toggle button icon
     mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
@@ -571,10 +503,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const nav = document.querySelector(".nav");
 
     nav.classList.add("active");
+    mobileMenuToggle.setAttribute("aria-expanded", "true");
 
     // Update toggle button icon
     mobileMenuToggle.innerHTML = '<i class="fas fa-times"></i>';
   }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMobileMenu();
+  });
 
   // Close mobile menu when clicking outside
   document.addEventListener("click", function (e) {
@@ -586,63 +523,200 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Touch events for mobile
-  let touchStartY = 0;
-  let touchEndY = 0;
+});
 
-  document.addEventListener("touchstart", function (e) {
-    touchStartY = e.changedTouches[0].screenY;
+/* Hero clips are fetched only for visitors who want motion and aren't saving
+   data, and the right one only where it shows. Everyone else keeps the still
+   frames. They pause whenever the hero is off screen. */
+function initHeroClips() {
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (prefersReducedMotion || saveData || !("IntersectionObserver" in window)) return;
+  const wide = window.matchMedia("(min-width: 861px)");
+  let visible = false;
+
+  function sync() {
+    document.querySelectorAll(".hero-clip").forEach((video) => {
+      if (!visible || ("wide" in video.dataset && !wide.matches)) {
+        video.pause();
+        return;
+      }
+      const source = video.querySelector("source");
+      if (!source.src) {
+        source.src = source.dataset.src;
+        video.load();
+      }
+      // Low-power modes can refuse autoplay; the poster simply stays up
+      video.play().catch(() => {});
+    });
+  }
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(document.querySelector(".hero"));
+  wide.addEventListener("change", sync);
+}
+
+function initCardLight() {
+  if (!window.matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", e.clientX - box.left + "px");
+      card.style.setProperty("--my", e.clientY - box.top + "px");
+    });
+  });
+}
+
+/* Testing section: four tabs, each with a drawing that plays. When a drawing
+   ends the next test opens, until the visitor picks one; then that one repeats.
+   It only runs on screen, and not at all for reduced motion. */
+function initTests() {
+  const root = document.querySelector(".tests");
+  if (!root) return;
+  const list = root.querySelector(".test-tabs");
+  const tabs = [...root.querySelectorAll(".test-tab")];
+  const panels = [...root.querySelectorAll(".test-panel")];
+  const area = root.querySelector(".test-panels");
+  const pause = root.querySelector(".test-pause");
+  const DRAW = 4200; // ms to draw
+  const HOLD = 2600; // ms to read before moving on
+  let active = 0;
+  let elapsed = 0;
+  let last = 0;
+  let frame = 0;
+  let onScreen = false;
+  let paused = false;
+  let auto = true;
+
+  root.classList.add("is-tabbed");
+  list.setAttribute("role", "tablist");
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("role", "tab");
+    panels[i].setAttribute("role", "tabpanel");
+    panels[i].setAttribute("aria-labelledby", tab.id);
   });
 
-  document.addEventListener("touchend", function (e) {
-    touchEndY = e.changedTouches[0].screenY;
-    handleSwipe();
+  const scenes = panels.map((panel) => {
+    const path = panel.querySelector(".v-run");
+    return {
+      path,
+      length: path.getTotalLength(),
+      runs: [...panel.querySelectorAll(".v-run")],
+      runners: [...panel.querySelectorAll(".v-runner")],
+      clip: panel.querySelector(".v-clip"),
+      athlete: panel.querySelector(".v-athlete"),
+      bar: panel.querySelector(".v-bar"),
+      marks: [...panel.querySelectorAll("[data-at]")],
+      sprint: panel.id === "test-speed",
+    };
   });
 
-  function handleSwipe() {
-    const swipeThreshold = 50;
-    const diff = touchStartY - touchEndY;
-
-    if (Math.abs(diff) > swipeThreshold) {
-      if (diff > 0) {
-        // Swipe up - could be used for navigation
-        console.log("Swipe up detected");
-      } else {
-        // Swipe down - could be used for navigation
-        console.log("Swipe down detected");
+  function draw(index, time) {
+    const scene = scenes[index];
+    const t = Math.min(1, time / DRAW);
+    // The sprinter accelerates; the other tests move at an even pace
+    const done = scene.sprint ? Math.pow(t, 1.6) : t;
+    const point = scene.path.getPointAtLength(done * scene.length);
+    scene.runs.forEach((run) => (run.style.strokeDashoffset = 1 - done));
+    scene.runners.forEach((runner) =>
+      runner.setAttribute("transform", `translate(${point.x} ${runner.dataset.lane || point.y})`)
+    );
+    if (scene.clip) scene.clip.setAttribute("width", point.x);
+    if (scene.athlete) {
+      // Turn the player to face the way they run
+      const ahead = scene.path.getPointAtLength(Math.min(1, done + 0.01) * scene.length);
+      if (Math.abs(ahead.x - point.x) > 1) {
+        scene.athlete.setAttribute("transform", `scale(${ahead.x < point.x ? -1 : 1} 1)`);
       }
     }
+    if (scene.bar) scene.bar.setAttribute("transform", `translate(0 ${point.y})`);
+    const reached = scene.sprint ? (point.x - 60) / 520 : done;
+    scene.marks.forEach((mark) =>
+      mark.classList.toggle("is-hit", reached >= mark.dataset.at - 0.002)
+    );
+    tabs[index].style.setProperty("--p", Math.min(1, time / (DRAW + HOLD)));
   }
 
-  // Performance optimization for mobile
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      // Register service worker for better performance
-      console.log("Service Worker support available");
+  function show(index) {
+    active = (index + panels.length) % panels.length;
+    elapsed = 0;
+    tabs.forEach((tab, i) => {
+      const on = i === active;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      tab.style.setProperty("--p", 0);
+      panels[i].classList.toggle("is-active", on);
+      panels[i].inert = !on;
     });
+    draw(active, prefersReducedMotion ? DRAW : 0);
   }
 
-  // Lazy loading for images on mobile
-  if ("IntersectionObserver" in window) {
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const img = entry.target;
-          img.src = img.dataset.src;
-          img.classList.remove("lazy");
-          imageObserver.unobserve(img);
-        }
-      });
-    });
-
-    document.querySelectorAll("img[data-src]").forEach((img) => {
-      imageObserver.observe(img);
-    });
+  function choose(index) {
+    auto = false;
+    root.classList.add("is-chosen");
+    show(index);
   }
 
-  // Hero background: video mode (see videos/1.mov – 4.mov)
-  // To switch video, change the src in index.html hero-bg video tag
-});
+  function tick(now) {
+    elapsed += Math.min(now - last, 100);
+    last = now;
+    if (elapsed >= DRAW + HOLD) show(auto ? active + 1 : active);
+    else draw(active, elapsed);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (!onScreen || paused || prefersReducedMotion) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => choose(i)));
+
+  list.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    choose(active + step);
+    tabs[active].focus();
+  });
+
+  // Swipe on phones
+  let startX = 0;
+  let startY = 0;
+  area.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  area.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) choose(active + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    root.classList.toggle("is-paused", paused);
+    pause.setAttribute("aria-label", paused ? "Vazhdo animacionin" : "Ndalo animacionin");
+    sync();
+  });
+
+  show(0);
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    // Nothing plays: show finished drawings and a plain line under the open tab
+    root.classList.add("is-chosen");
+    draw(0, DRAW);
+    return;
+  }
+  pause.hidden = false;
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    sync();
+  }, { threshold: 0.35 }).observe(area);
+}
 
 // Nav highlight on scroll
 function initNavHighlight() {
@@ -678,26 +752,9 @@ function initScrollFeatures() {
   const scrollProgress = document.querySelector(".scroll-progress");
   const scrollDots = document.querySelectorAll(".scroll-dot");
 
-  const sectionSelectorsByName = {
-    Home: "#home",
-    Partners: ".partners",
-    About: "#about",
-    Programs: "#programs",
-    "Programs Offers": ".services",
-    Coaches: "#coaches",
-    Performance: "#performance",
-    BMI: "#bmi-calculator",
-    Videos: "#videos",
-    Footer: ".footer-section",
-  };
-
   const mappedSections = Array.from(scrollDots)
     .map((dot) => {
-      const sectionName = dot.dataset.section;
-      const selector =
-        sectionSelectorsByName[sectionName] ||
-        `#${String(sectionName || "").toLowerCase()}`;
-      const section = document.querySelector(selector);
+      const section = document.querySelector(dot.dataset.target);
       return section ? { dot, section } : null;
     })
     .filter(Boolean);
@@ -727,7 +784,7 @@ function initVideoCarousel() {
   const videoContainer = document.querySelector(".video-container");
   const prevBtn = document.getElementById("prevVideo");
   const nextBtn = document.getElementById("nextVideo");
-  const dots = document.querySelectorAll(".video-dot");
+  const thumbs = document.querySelectorAll(".video-thumb");
 
   let currentVideo = 0;
   const totalVideos = document.querySelectorAll(".video-slide").length;
@@ -741,9 +798,15 @@ function initVideoCarousel() {
     prevBtn.disabled = currentVideo === 0;
     nextBtn.disabled = currentVideo === totalVideos - 1;
 
-    // Update dots
-    dots.forEach((dot, index) => {
-      dot.classList.toggle("active", index === currentVideo);
+    // Mark the current cover
+    thumbs.forEach((thumb, index) => {
+      thumb.classList.toggle("active", index === currentVideo);
+      thumb.setAttribute("aria-pressed", String(index === currentVideo));
+    });
+
+    // Slides outside the frame stay out of the tab order
+    document.querySelectorAll(".video-slide").forEach((slide, index) => {
+      slide.inert = index !== currentVideo;
     });
 
     // Pause all videos
@@ -786,13 +849,15 @@ function initVideoCarousel() {
     }
   });
 
-  // Dot navigation
-  dots.forEach((dot, index) => {
-    dot.addEventListener("click", () => {
+  // Cover navigation
+  thumbs.forEach((thumb, index) => {
+    thumb.addEventListener("click", () => {
       currentVideo = index;
       updateVideoCarousel();
     });
   });
+
+  updateVideoCarousel();
 
   // Touch/swipe support for mobile
   let startX = 0;
@@ -819,57 +884,6 @@ function initVideoCarousel() {
     }
   });
 
-  // Auto-advance disabled - manual control only
-  // Uncomment below to enable auto-advance every 8 seconds
-  /*
-  let autoAdvance = setInterval(() => {
-    if (currentVideo < totalVideos - 1) {
-      currentVideo++;
-    } else {
-      currentVideo = 0;
-    }
-    updateVideoCarousel();
-  }, 8000);
-
-  // Pause auto-advance on user interaction
-  videoContainer.addEventListener("mouseenter", () =>
-    clearInterval(autoAdvance),
-  );
-  videoContainer.addEventListener("mouseleave", () => {
-    autoAdvance = setInterval(() => {
-      if (currentVideo < totalVideos - 1) {
-        currentVideo++;
-      } else {
-        currentVideo = 0;
-      }
-      updateVideoCarousel();
-    }, 8000);
-  });
-  */
-}
-
-// Utility functions
-function isValidEmail(email) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
-function animateCounter(element, start, end, duration, prefix = "") {
-  const startTime = performance.now();
-
-  function updateCounter(currentTime) {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-
-    const current = Math.floor(start + (end - start) * progress);
-    element.textContent = prefix + current;
-
-    if (progress < 1) {
-      requestAnimationFrame(updateCounter);
-    }
-  }
-
-  requestAnimationFrame(updateCounter);
 }
 
 function updateActiveScrollDot(scrollTop, mappedSections) {
@@ -960,7 +974,7 @@ style.textContent = `
     
     /* Prevent text selection on mobile */
     @media (max-width: 768px) {
-        .btn, .nav a, .scroll-dot, .video-nav-btn, .video-dot {
+        .btn, .nav a, .scroll-dot, .video-nav-btn, .video-thumb {
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
@@ -981,7 +995,7 @@ style.textContent = `
             border: 2px solid currentColor;
         }
         
-        .stat-card, .metric-card {
+        .stat-card {
             border: 2px solid currentColor;
         }
     }
@@ -1383,7 +1397,7 @@ function initAboutGallery() {
   // Setup ------------------------------------------------------------------
   function relayout() {
     if (measure()) {
-      const keep = lockedTo !== null ? lockedTo : Math.max(0, active);
+      const keep = lockedTo !== null ? lockedTo : active < 0 ? Math.min(1, total - 1) : active;
       scrollToIndex(keep, active < 0 ? "auto" : scrollBehavior);
     }
     render();
@@ -1405,105 +1419,3 @@ function initAboutGallery() {
     });
   }
 }
-
-// BMI Calculator Functionality
-document.addEventListener("DOMContentLoaded", function () {
-  const calculateBtn  = document.getElementById("calculateBMI");
-  const heightInput   = document.getElementById("height");
-  const weightInput   = document.getElementById("weight");
-  const ageInput      = document.getElementById("age");
-  const genderInput   = document.getElementById("gender");
-  const bmiNumberEl   = document.getElementById("bmiValue");
-  const bmiCategoryEl = document.getElementById("bmiCategory");
-  const bodyFatEl     = document.getElementById("bodyFatValue");
-  const ageGenderEl   = document.getElementById("ageGenderDisplay");
-  const gaugeNeedle   = document.querySelector(".gauge-needle");
-  const gaugeArcs     = document.querySelectorAll(".gauge-arc");
-
-  // Floating label: mark select as has-value when an option is picked
-  genderInput.addEventListener("change", function () {
-    this.closest(".bmi-field").classList.toggle("has-value", this.value !== "");
-  });
-
-  // BMI to needle rotation — aligned to the 4 arc segments
-  function bmiToRotation(bmi) {
-    if (bmi < 18.5)       return -90 + (Math.max(bmi, 10) - 10) / 8.5 * 45;
-    if (bmi < 25)         return -45 + (bmi - 18.5) / 6.5 * 63;
-    if (bmi < 30)         return  18 + (bmi - 25)   / 5   * 45;
-    return Math.min(90,    63 + (bmi - 30)   / 10  * 27);
-  }
-
-  // Animate BMI number counting up
-  function animateBmiNumber(target) {
-    const duration = 900;
-    const start = performance.now();
-    function tick(now) {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      bmiNumberEl.textContent = (eased * target).toFixed(1);
-      if (t < 1) requestAnimationFrame(tick);
-      else bmiNumberEl.textContent = target.toFixed(1);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function calculateBMI() {
-    const height = parseFloat(heightInput.value);
-    const weight = parseFloat(weightInput.value);
-    const age    = parseFloat(ageInput.value);
-    const gender = genderInput.value;
-
-    if (!height || !weight || height < 100 || height > 250 || weight < 30 || weight > 300) {
-      alert("Shkruani lartësinë (100–250 cm) dhe peshën (30–300 kg) saktë.");
-      return;
-    }
-    if (!age || age < 10 || age > 120) {
-      alert("Shkruani moshën saktë (10–120 vjet).");
-      return;
-    }
-    if (!gender) {
-      alert("Zgjidhni gjininë.");
-      return;
-    }
-
-    const bmi = weight / Math.pow(height / 100, 2);
-
-    // Body fat (Deurenberg)
-    let bf = gender === "male"
-      ? 1.2 * bmi + 0.23 * age - 16.2
-      : gender === "female"
-        ? 1.2 * bmi + 0.23 * age - 5.4
-        : 1.2 * bmi + 0.23 * age - 10.8;
-    bf = Math.min(60, Math.max(2, bf));
-
-    // Category
-    let category, categoryClass;
-    if      (bmi < 18.5) { category = "Nënpeshë"; categoryClass = "underweight"; }
-    else if (bmi < 25)   { category = "Normal";    categoryClass = "normal"; }
-    else if (bmi < 30)   { category = "Mbipeshë";  categoryClass = "overweight"; }
-    else                 { category = "Obez";       categoryClass = "obese"; }
-
-    const genderText = gender === "male" ? "Mashkull" : gender === "female" ? "Femër" : "Tjetër";
-
-    // Animate needle
-    gaugeNeedle.style.transform = `rotate(${bmiToRotation(bmi)}deg)`;
-
-    // Highlight active arc
-    gaugeArcs.forEach(arc => arc.classList.remove("active-arc"));
-    document.querySelector(`.gauge-arc.${categoryClass}`)?.classList.add("active-arc");
-
-    // Animate BMI number
-    animateBmiNumber(bmi);
-
-    // Update rest
-    bmiCategoryEl.textContent = category;
-    bmiCategoryEl.className   = "bmi-category " + categoryClass;
-    bodyFatEl.textContent     = bf.toFixed(1) + "%";
-    ageGenderEl.textContent   = `${age} vj · ${genderText}`;
-  }
-
-  calculateBtn.addEventListener("click", calculateBMI);
-  [heightInput, weightInput, ageInput].forEach(inp =>
-    inp.addEventListener("keypress", e => { if (e.key === "Enter") calculateBMI(); })
-  );
-});
