@@ -323,36 +323,47 @@
           </p>
         </div>
         <div class="program-grid">
-          <div class="program-card">
-            <div class="program-card-number">01</div>
-            <i class="fas fa-crown" aria-hidden="true"></i>
-            <h3>TRAJNIM DHE PROGRAMIM NË NIVEL EKSPERT</h3>
-            <p>
-              Programe stërvitore të personalizuara,
-              të dizajnuara nga trajnerë të certifikuar të forcës dhe specialistë të performancës sportive.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
-          <div class="program-card">
-            <div class="program-card-number">02</div>
-            <i class="fas fa-chart-bar" aria-hidden="true"></i>
-            <h3>KORNIZË AFATGJATË E ZHVILLIMIT TË SPORTISTËVE</h3>
-            <p>
-             Një sistem i strukturuar progresi që zhvillon sportistët
-             nga bazat deri në nivelet elitare të performancës.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
-          <div class="program-card">
-            <div class="program-card-number">03</div>
-            <i class="fas fa-flask" aria-hidden="true"></i>
-            <h3>TESTIMI I PERFORMANCËS MBI STANDARDET E INDUSTRISË</h3>
-            <p>
-              Metrika dhe analiza të avancuara për të ndjekur përparimin
-              dhe për të optimizuar rezultatet e trajnimit.
-            </p>
-            <button class="btn btn-outline" data-scroll-target="#contact">Na Kontakto</button>
-          </div>
+          <article class="program-card program-card-photo">
+            <img src="images/site/program-coaching.webp" width="926" height="1200" loading="lazy" decoding="async" alt="Seancë stërvitore me pengesa në fushën e mbuluar" />
+            <div class="program-card-body">
+              <h3>TRAJNIM DHE PROGRAMIM NË NIVEL EKSPERT</h3>
+              <p>
+                Programe stërvitore të personalizuara,
+                të dizajnuara nga trajnerë të certifikuar të forcës dhe specialistë të performancës sportive.
+              </p>
+              <a class="program-link" href="#coaches">Njihu me trajnerët <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </article>
+          <article class="program-card program-card-wide">
+            <div class="program-card-body">
+              <h3>KORNIZË AFATGJATË E ZHVILLIMIT TË SPORTISTËVE</h3>
+              <p>
+                Një sistem i strukturuar progresi që zhvillon sportistët
+                nga bazat deri në nivelet elitare të performancës.
+              </p>
+              <a class="program-link" href="#services">Shiko programet <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="program-steps" aria-hidden="true">
+              <div class="program-steps-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="program-steps-labels"><span>Bazat</span><span>Elita</span></div>
+            </div>
+          </article>
+          <article class="program-card program-card-wide">
+            <div class="program-card-body">
+              <h3>TESTIMI I PERFORMANCËS MBI STANDARDET E INDUSTRISË</h3>
+              <p>
+                Metrika dhe analiza të avancuara për të ndjekur përparimin
+                dhe për të optimizuar rezultatet e trajnimit.
+              </p>
+              <a class="program-link" href="#performance">Shiko testet <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <svg class="program-trend" viewBox="0 0 260 170" aria-hidden="true">
+              <path class="program-trend-grid" d="M10 30H250M10 75H250M10 120H250" />
+              <path class="program-trend-area" d="M20 138L75 112L130 118L185 66L240 32V160H20Z" />
+              <path class="program-trend-line" pathLength="1" d="M20 138L75 112L130 118L185 66L240 32" />
+              <g class="program-trend-dots"><circle cx="20" cy="138" r="6" /><circle cx="75" cy="112" r="6" /><circle cx="130" cy="118" r="6" /><circle cx="185" cy="66" r="6" /><circle cx="240" cy="32" r="8" /></g>
+            </svg>
+          </article>
         </div>
       </div>
     </section>
@@ -498,53 +509,101 @@
             Metoda të strukturuara testimi për vlerësimin e aftësive fizike dhe monitorimin e progresit të performancës atletike.
           </p>
         </div>
-        <div class="lab-features">
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-running" aria-hidden="true"></i>
-              <span class="lab-step-number">01</span>
-            </div>
-            <h3>TESTIMI I SHPEJTËSISË</h3>
-            <p>
-              Vlerësim objektiv i përshpejtimit linear,
-              shpejtësisë maksimale dhe profilit force–velocity
-              përmes sistemeve elektronike të kohëmatjes dhe analizës së sprintit.
-            </p>
+        <!-- One test at a time. script.js turns the buttons into tabs, plays the
+             drawings and moves on to the next test; without it all four show. -->
+        <div class="tests">
+          <div class="test-tabs" aria-label="Zgjidh testin">
+            <button type="button" class="test-tab is-active" id="test-tab-speed" aria-controls="test-speed">
+              <i class="fas fa-running" aria-hidden="true"></i><span>Shpejtësia</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-strength" aria-controls="test-strength">
+              <i class="fas fa-dumbbell" aria-hidden="true"></i><span>Forca</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-endurance" aria-controls="test-endurance">
+              <i class="fas fa-lungs" aria-hidden="true"></i><span>Qëndrueshmëria</span>
+            </button>
+            <button type="button" class="test-tab" id="test-tab-agility" aria-controls="test-agility">
+              <i class="fas fa-random" aria-hidden="true"></i><span>Agjiliteti</span>
+            </button>
           </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-dumbbell" aria-hidden="true"></i>
-              <span class="lab-step-number">02</span>
+          <div class="test-panels">
+            <div class="test-panel is-active" id="test-speed">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M40 60H600M40 130H600" />
+                <g class="v-gate" data-at="0"><path d="M60 46V144" /></g>
+                <g class="v-gate" data-at="0.25"><path d="M190 46V144" /></g>
+                <g class="v-gate" data-at="0.5"><path d="M320 46V144" /></g>
+                <g class="v-gate" data-at="0.75"><path d="M450 46V144" /></g>
+                <g class="v-gate" data-at="1"><path d="M580 46V144" /></g>
+                <text x="60" y="30" text-anchor="middle">START</text><text x="580" y="30" text-anchor="middle">FINISH</text>
+                <path class="v-faint" d="M60 200V360H600" />
+                <text x="76" y="212">SHPEJTËSIA</text>
+                <path class="v-run" pathLength="1" d="M60 360C130 270 220 222 340 212S500 206 580 206" />
+                <circle class="v-runner" r="9" cx="580" cy="206" />
+                <circle class="v-runner v-runner-big" data-follow="x" r="13" cx="580" cy="95" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I SHPEJTËSISË</h3>
+                <p>Matet me sisteme elektronike të kohëmatjes dhe analizë të sprintit.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Përshpejtimi linear</li><li>Shpejtësia maksimale</li><li>Profili force–velocity</li></ul>
+              </div>
             </div>
-            <h3>TESTIMI I FORCËS</h3>
-            <p>
-              Analizë kuantitative e forcës maksimale,
-              fuqisë dhe rate of force development (RFD)
-              përmes testeve neuromuskulare dhe vlerësimit biomekanik të lëvizjes.
-            </p>
-          </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-lungs" aria-hidden="true"></i>
-              <span class="lab-step-number">03</span>
+            <div class="test-panel" id="test-strength">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M230 40V350H610" />
+                <path class="v-dash" d="M230 96H610" /><text x="604" y="80" text-anchor="end">FORCA MAKSIMALE</text>
+                <path class="v-band" d="M330 40H410V350H330Z" /><text x="370" y="382" text-anchor="middle">RFD</text>
+                <path class="v-run" pathLength="1" d="M230 310H290C312 310 316 330 332 322C356 308 372 130 408 108C440 92 520 96 600 96" />
+                <circle class="v-runner" r="9" cx="600" cy="96" />
+                <g class="v-bar" data-follow="y" transform="translate(0 96)"><path d="M20 0H190" /><path class="v-plate" d="M44 -40V40M62 -28V28M148 -28V28M166 -40V40" /></g>
+                <path class="v-faint" d="M20 370H190" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I FORCËS</h3>
+                <p>Matet me teste neuromuskulare dhe vlerësim biomekanik të lëvizjes.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Forca maksimale</li><li>Fuqia</li><li>Rate of force development (RFD)</li></ul>
+              </div>
             </div>
-            <h3>TESTIMI I QËNDRUESHMËRISË</h3>
-            <p>
-              Vlerësim i kapacitetit aerob dhe anaerob duke përdorur protokolle të standardizuara,
-              analiza të frekuencës kardiake,
-              variabilitetit të rrahjeve të zemrës (HRV) dhe pragjeve fiziologjike.
-            </p>
-          </div>
-          <div class="lab-feature">
-            <div class="lab-feature-header">
-              <i class="fas fa-random" aria-hidden="true"></i>
-              <span class="lab-step-number">04</span>
+            <div class="test-panel" id="test-endurance">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-band" d="M20 30H620V130H20Z" />
+                <path class="v-dash" d="M20 130H620" />
+                <text x="34" y="60">ANAEROB</text><text x="34" y="160">AEROB</text><text x="606" y="160" text-anchor="end">PRAGU</text>
+                <path class="v-run" pathLength="1" d="M20 262C60 250 90 226 130 226S190 196 230 192S290 160 330 152S390 112 430 96S490 62 530 56S590 52 620 50" />
+                <circle class="v-runner" r="9" cx="620" cy="50" />
+                <path class="v-run v-run-thin" pathLength="1" d="M20 350H64l5 -8l5 8l5 -44l6 58l5 -14H126l5 -8l5 8l5 -44l6 58l5 -14H180l5 -8l5 8l5 -44l6 58l5 -14H226l5 -8l5 8l5 -44l6 58l5 -14H268l5 -8l5 8l5 -44l6 58l5 -14H310l5 -8l5 8l5 -44l6 58l5 -14H352l5 -8l5 8l5 -44l6 58l5 -14H396l5 -8l5 8l5 -44l6 58l5 -14H446l5 -8l5 8l5 -44l6 58l5 -14H504l5 -8l5 8l5 -44l6 58l5 -14H564l5 -8l5 8l5 -44l6 58l5 -14H620" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I QËNDRUESHMËRISË</h3>
+                <p>Matet me protokolle të standardizuara dhe analizë të frekuencës kardiake.</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Kapaciteti aerob dhe anaerob</li><li>Variabiliteti i rrahjeve (HRV)</li><li>Pragjet fiziologjike</li></ul>
+              </div>
             </div>
-            <h3>TESTIMI I AGJILITETIT</h3>
-            <p>
-              Analizë e aftësisë për ndryshim të shpejtë të drejtimit (Change of Direction), kontrollit neuromuskular dhe stabilitetit dinamik përmes testeve specifike të lëvizjes.
-            </p>
+            <div class="test-panel" id="test-agility">
+              <svg class="test-visual" viewBox="0 0 640 400" aria-hidden="true">
+                <path class="v-faint" d="M30 24H610V376H30ZM30 200H610M320 200m-64 0a64 64 0 1 0 128 0a64 64 0 1 0 -128 0" />
+                <path class="v-run" pathLength="1" d="M308 340V104H112V84H528V104H332V340" />
+                <g class="v-cone" data-at="0" transform="translate(320 356)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.175" transform="translate(320 70)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.32" transform="translate(88 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <g class="v-cone" data-at="0.65" transform="translate(552 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
+                <text x="344" y="364">START / FINISH</text>
+                <circle class="v-runner v-runner-big" r="12" cx="332" cy="340" />
+              </svg>
+              <div class="test-copy">
+                <h3>TESTIMI I AGJILITETIT</h3>
+                <p>Matet me teste specifike të lëvizjes, me ndryshim të shpejtë të drejtimit (Change of Direction).</p>
+                <h4>Çfarë matim</h4>
+                <ul><li>Ndryshimi i drejtimit</li><li>Kontrolli neuromuskular</li><li>Stabiliteti dinamik</li></ul>
+              </div>
+            </div>
           </div>
+          <button type="button" class="test-pause" aria-label="Ndalo animacionin" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path class="icon-play" d="M8 5l11 7-11 7z" /></svg>
+          </button>
         </div>
       </div>
     </section>

@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript with no build step. To work on it, serve the fold
 | --- | --- |
 | `index.html` | All the content |
 | `styles.css` | All the styles; colours, corners and shadows are variables at the top |
-| `script.js` | Menu, scroll motion, video carousel, poster gallery |
+| `script.js` | Menu, scroll motion, testing tabs, video carousel, poster gallery |
 | `404.html` | Shown for unknown addresses |
 | `Logo/logoPro.webp` | The logo behind the top of the page |
 | `images/site/` | Photos, video covers, icons, link preview (`share.jpg`) |

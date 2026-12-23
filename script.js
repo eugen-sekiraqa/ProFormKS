@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
    on load, and that must not be repeatable. */
 
 const CARD_SELECTOR =
-  ".feature-item, .program-card, .service-card, .coach-card, .lab-feature";
+  ".feature-item, .program-card, .service-card, .coach-card, .tests";
 
 // One easing curve for the whole site. The CSS twin is --ease in styles.css;
 // keep the two in step if either changes.
@@ -127,7 +127,7 @@ const REVEAL_TARGETS =
   // Step 3 targets. .hero-bg especially: .no-anim drops the CSS slack that
   // makes room for the drift, so a leftover inline transform would bare a
   // strip at the top of the hero.
-  ", .hero-bg, .logos-scroll, .program-card-number, .about-gallery";
+  ", .hero-bg, .logos-scroll, .about-gallery";
 
 // SplitText instances, kept so a failure can un-split the headings.
 const splits = [];
@@ -296,24 +296,6 @@ function initParallax() {
       }
     );
   }
-
-  // The oversized 01/02/03 watermarks drift against their cards
-  gsap.utils.toArray(".program-card-number").forEach((num) => {
-    gsap.fromTo(
-      num,
-      { y: 18 },
-      {
-        y: -18,
-        ease: "none",
-        scrollTrigger: {
-          trigger: num.closest(".program-card"),
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      }
-    );
-  });
 }
 
 /* The age-group strip runs as a CSS marquee by default. With JS up, GSAP owns
@@ -367,6 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Hero clips and the light that follows the cursor over cards
   initHeroClips();
   initCardLight();
+  initTests();
 
   // Initialize the About gallery
   initAboutGallery();
@@ -583,6 +566,147 @@ function initCardLight() {
       card.style.setProperty("--my", e.clientY - box.top + "px");
     });
   });
+}
+
+/* Testing section: four tabs, each with a drawing that plays. When a drawing
+   ends the next test opens, until the visitor picks one; then that one repeats.
+   It only runs on screen, and not at all for reduced motion. */
+function initTests() {
+  const root = document.querySelector(".tests");
+  if (!root) return;
+  const list = root.querySelector(".test-tabs");
+  const tabs = [...root.querySelectorAll(".test-tab")];
+  const panels = [...root.querySelectorAll(".test-panel")];
+  const area = root.querySelector(".test-panels");
+  const pause = root.querySelector(".test-pause");
+  const DRAW = 4200; // ms to draw
+  const HOLD = 2600; // ms to read before moving on
+  let active = 0;
+  let elapsed = 0;
+  let last = 0;
+  let frame = 0;
+  let onScreen = false;
+  let paused = false;
+  let auto = true;
+
+  root.classList.add("is-tabbed");
+  list.setAttribute("role", "tablist");
+  tabs.forEach((tab, i) => {
+    tab.setAttribute("role", "tab");
+    panels[i].setAttribute("role", "tabpanel");
+    panels[i].setAttribute("aria-labelledby", tab.id);
+  });
+
+  const scenes = panels.map((panel) => {
+    const path = panel.querySelector(".v-run");
+    return {
+      path,
+      length: path.getTotalLength(),
+      runs: [...panel.querySelectorAll(".v-run")],
+      runners: [...panel.querySelectorAll(".v-runner")],
+      bar: panel.querySelector(".v-bar"),
+      marks: [...panel.querySelectorAll("[data-at]")],
+      sprint: panel.id === "test-speed",
+    };
+  });
+
+  function draw(index, time) {
+    const scene = scenes[index];
+    const t = Math.min(1, time / DRAW);
+    // The sprinter accelerates; the other tests move at an even pace
+    const done = scene.sprint ? Math.pow(t, 1.6) : t;
+    const point = scene.path.getPointAtLength(done * scene.length);
+    scene.runs.forEach((run) => (run.style.strokeDashoffset = 1 - done));
+    scene.runners.forEach((runner) => {
+      runner.setAttribute("cx", point.x);
+      if (runner.dataset.follow !== "x") runner.setAttribute("cy", point.y);
+    });
+    if (scene.bar) scene.bar.setAttribute("transform", `translate(0 ${point.y})`);
+    const reached = scene.sprint ? (point.x - 60) / 520 : done;
+    scene.marks.forEach((mark) =>
+      mark.classList.toggle("is-hit", reached >= mark.dataset.at - 0.002)
+    );
+    tabs[index].style.setProperty("--p", Math.min(1, time / (DRAW + HOLD)));
+  }
+
+  function show(index) {
+    active = (index + panels.length) % panels.length;
+    elapsed = 0;
+    tabs.forEach((tab, i) => {
+      const on = i === active;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      tab.style.setProperty("--p", 0);
+      panels[i].classList.toggle("is-active", on);
+      panels[i].inert = !on;
+    });
+    draw(active, prefersReducedMotion ? DRAW : 0);
+  }
+
+  function choose(index) {
+    auto = false;
+    root.classList.add("is-chosen");
+    show(index);
+  }
+
+  function tick(now) {
+    elapsed += Math.min(now - last, 100);
+    last = now;
+    if (elapsed >= DRAW + HOLD) show(auto ? active + 1 : active);
+    else draw(active, elapsed);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (!onScreen || paused || prefersReducedMotion) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => choose(i)));
+
+  list.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    choose(active + step);
+    tabs[active].focus();
+  });
+
+  // Swipe on phones
+  let startX = 0;
+  let startY = 0;
+  area.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  area.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) choose(active + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    root.classList.toggle("is-paused", paused);
+    pause.setAttribute("aria-label", paused ? "Vazhdo animacionin" : "Ndalo animacionin");
+    sync();
+  });
+
+  show(0);
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    // Nothing plays: show finished drawings and a plain line under the open tab
+    root.classList.add("is-chosen");
+    draw(0, DRAW);
+    return;
+  }
+  pause.hidden = false;
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    sync();
+  }, { threshold: 0.35 }).observe(area);
 }
 
 // Nav highlight on scroll
