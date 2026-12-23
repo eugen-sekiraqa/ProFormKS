@@ -511,18 +511,25 @@
         </div>
         <!-- One test at a time. script.js turns the buttons into tabs, plays the
              drawings and moves on to the next test; without it all four show. -->
+        <svg class="test-defs" width="0" height="0" aria-hidden="true">
+          <linearGradient id="test-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ccfb02" stop-opacity="0.42" /><stop offset="1" stop-color="#ccfb02" stop-opacity="0" /></linearGradient>
+        </svg>
         <div class="tests">
           <div class="test-tabs" aria-label="Zgjidh testin">
             <button type="button" class="test-tab is-active" id="test-tab-speed" aria-controls="test-speed">
+              <img src="images/site/test-speed.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
               <i class="fas fa-running" aria-hidden="true"></i><span>Shpejtësia</span>
             </button>
             <button type="button" class="test-tab" id="test-tab-strength" aria-controls="test-strength">
+              <img src="images/site/test-strength.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
               <i class="fas fa-dumbbell" aria-hidden="true"></i><span>Forca</span>
             </button>
             <button type="button" class="test-tab" id="test-tab-endurance" aria-controls="test-endurance">
+              <img src="images/site/test-endurance.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
               <i class="fas fa-lungs" aria-hidden="true"></i><span>Qëndrueshmëria</span>
             </button>
             <button type="button" class="test-tab" id="test-tab-agility" aria-controls="test-agility">
+              <img src="images/site/test-agility.webp" width="800" height="600" loading="lazy" decoding="async" alt="" />
               <i class="fas fa-random" aria-hidden="true"></i><span>Agjiliteti</span>
             </button>
           </div>
@@ -538,9 +545,11 @@
                 <text x="60" y="30" text-anchor="middle">START</text><text x="580" y="30" text-anchor="middle">FINISH</text>
                 <path class="v-faint" d="M60 200V360H600" />
                 <text x="76" y="212">SHPEJTËSIA</text>
+                <clipPath id="clip-speed"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-speed)" d="M60 360C130 270 220 222 340 212S500 206 580 206V360H60Z" />
                 <path class="v-run" pathLength="1" d="M60 360C130 270 220 222 340 212S500 206 580 206" />
-                <circle class="v-runner" r="9" cx="580" cy="206" />
-                <circle class="v-runner v-runner-big" data-follow="x" r="13" cx="580" cy="95" />
+                <g class="v-runner" transform="translate(580 206)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
+                <g class="v-runner" data-lane="95" transform="translate(580 95)"><circle class="v-halo" r="30" /><circle class="v-disc" r="22" /><text class="v-athlete" y="9" text-anchor="middle">&#xf70c;</text></g>
               </svg>
               <div class="test-copy">
                 <h3>TESTIMI I SHPEJTËSISË</h3>
@@ -554,8 +563,10 @@
                 <path class="v-faint" d="M230 40V350H610" />
                 <path class="v-dash" d="M230 96H610" /><text x="604" y="80" text-anchor="end">FORCA MAKSIMALE</text>
                 <path class="v-band" d="M330 40H410V350H330Z" /><text x="370" y="382" text-anchor="middle">RFD</text>
+                <clipPath id="clip-strength"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-strength)" d="M230 310H290C312 310 316 330 332 322C356 308 372 130 408 108C440 92 520 96 600 96V350H230Z" />
                 <path class="v-run" pathLength="1" d="M230 310H290C312 310 316 330 332 322C356 308 372 130 408 108C440 92 520 96 600 96" />
-                <circle class="v-runner" r="9" cx="600" cy="96" />
+                <g class="v-runner" transform="translate(600 96)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
                 <g class="v-bar" data-follow="y" transform="translate(0 96)"><path d="M20 0H190" /><path class="v-plate" d="M44 -40V40M62 -28V28M148 -28V28M166 -40V40" /></g>
                 <path class="v-faint" d="M20 370H190" />
               </svg>
@@ -571,8 +582,10 @@
                 <path class="v-band" d="M20 30H620V130H20Z" />
                 <path class="v-dash" d="M20 130H620" />
                 <text x="34" y="60">ANAEROB</text><text x="34" y="160">AEROB</text><text x="606" y="160" text-anchor="end">PRAGU</text>
+                <clipPath id="clip-endurance"><rect class="v-clip" width="640" height="400" /></clipPath>
+                <path class="v-area" clip-path="url(#clip-endurance)" d="M20 262C60 250 90 226 130 226S190 196 230 192S290 160 330 152S390 112 430 96S490 62 530 56S590 52 620 50V290H20Z" />
                 <path class="v-run" pathLength="1" d="M20 262C60 250 90 226 130 226S190 196 230 192S290 160 330 152S390 112 430 96S490 62 530 56S590 52 620 50" />
-                <circle class="v-runner" r="9" cx="620" cy="50" />
+                <g class="v-runner" transform="translate(620 50)"><circle class="v-halo" r="17" /><circle class="v-dot" r="8" /></g>
                 <path class="v-run v-run-thin" pathLength="1" d="M20 350H64l5 -8l5 8l5 -44l6 58l5 -14H126l5 -8l5 8l5 -44l6 58l5 -14H180l5 -8l5 8l5 -44l6 58l5 -14H226l5 -8l5 8l5 -44l6 58l5 -14H268l5 -8l5 8l5 -44l6 58l5 -14H310l5 -8l5 8l5 -44l6 58l5 -14H352l5 -8l5 8l5 -44l6 58l5 -14H396l5 -8l5 8l5 -44l6 58l5 -14H446l5 -8l5 8l5 -44l6 58l5 -14H504l5 -8l5 8l5 -44l6 58l5 -14H564l5 -8l5 8l5 -44l6 58l5 -14H620" />
               </svg>
               <div class="test-copy">
@@ -591,7 +604,7 @@
                 <g class="v-cone" data-at="0.32" transform="translate(88 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
                 <g class="v-cone" data-at="0.65" transform="translate(552 98)"><path d="M-13 10L0 -15L13 10Z" /></g>
                 <text x="344" y="364">START / FINISH</text>
-                <circle class="v-runner v-runner-big" r="12" cx="332" cy="340" />
+                <g class="v-runner" transform="translate(332 340)"><circle class="v-halo" r="30" /><circle class="v-disc" r="22" /><text class="v-athlete" y="9" text-anchor="middle">&#xf70c;</text></g>
               </svg>
               <div class="test-copy">
                 <h3>TESTIMI I AGJILITETIT</h3>

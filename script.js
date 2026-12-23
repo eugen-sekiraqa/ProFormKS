@@ -604,6 +604,8 @@ function initTests() {
       length: path.getTotalLength(),
       runs: [...panel.querySelectorAll(".v-run")],
       runners: [...panel.querySelectorAll(".v-runner")],
+      clip: panel.querySelector(".v-clip"),
+      athlete: panel.querySelector(".v-athlete"),
       bar: panel.querySelector(".v-bar"),
       marks: [...panel.querySelectorAll("[data-at]")],
       sprint: panel.id === "test-speed",
@@ -617,10 +619,17 @@ function initTests() {
     const done = scene.sprint ? Math.pow(t, 1.6) : t;
     const point = scene.path.getPointAtLength(done * scene.length);
     scene.runs.forEach((run) => (run.style.strokeDashoffset = 1 - done));
-    scene.runners.forEach((runner) => {
-      runner.setAttribute("cx", point.x);
-      if (runner.dataset.follow !== "x") runner.setAttribute("cy", point.y);
-    });
+    scene.runners.forEach((runner) =>
+      runner.setAttribute("transform", `translate(${point.x} ${runner.dataset.lane || point.y})`)
+    );
+    if (scene.clip) scene.clip.setAttribute("width", point.x);
+    if (scene.athlete) {
+      // Turn the player to face the way they run
+      const ahead = scene.path.getPointAtLength(Math.min(1, done + 0.01) * scene.length);
+      if (Math.abs(ahead.x - point.x) > 1) {
+        scene.athlete.setAttribute("transform", `scale(${ahead.x < point.x ? -1 : 1} 1)`);
+      }
+    }
     if (scene.bar) scene.bar.setAttribute("transform", `translate(0 ${point.y})`);
     const reached = scene.sprint ? (point.x - 60) / 520 : done;
     scene.marks.forEach((mark) =>
